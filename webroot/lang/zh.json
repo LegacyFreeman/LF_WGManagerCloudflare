@@ -1,5 +1,6 @@
 {
   "appTitle": "CF WARP",
+  "navTabsLabel": "分区导航",
   "tabMain": "状态与守护",
   "tabConfig": "配置",
   "tabSettings": "设置",
@@ -20,6 +21,8 @@
   "statState": "守护进程状态",
   "stateActive": "运行中",
   "stateStopped": "已停止",
+  "notAvailable": "无",
+  "pingUnitMs": "毫秒",
   "autostartLabel": "开机自启动",
   "autostartLoading": "加载中...",
   "autostartOn": "已开启",
@@ -52,6 +55,7 @@
   "actionStart": "启动",
   "actionStop": "停止",
   "actionRestart": "重启",
+  "replyOk": "完成",
   "replyStarted": "已启动",
   "replyStopped": "已停止",
   "replyAlreadyRunning": "已在运行",
