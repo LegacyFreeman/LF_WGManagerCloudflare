@@ -1,13 +1,13 @@
 #!/system/bin/sh
 
 MODDIR="${0%/*}"
-DAEMON_SH="$MODDIR/scripts/cf_daemon.sh"
-DATA_DIR="/data/adb/cf_warp"
+DAEMON_SH="$MODDIR/scripts/wg_cf_daemon.sh"
+DATA_DIR="/data/adb/wg_cf"
 WATCH_PID_FILE="$DATA_DIR/watch.pid"
 LOG_FILE="$DATA_DIR/daemon.log"
 
 [ -f "$DAEMON_SH" ] || {
-    echo "Error: cf_daemon.sh not found"
+    echo "Error: wg_cf_daemon.sh not found"
     exit 1
 }
 
@@ -27,7 +27,7 @@ is_watch_alive() {
     return 0
 }
 
-echo "Restarting Cloudflare WARP daemon..."
+echo "Restarting WGManagerCloudflare daemon..."
 out=$(sh "$DAEMON_SH" restart 2>&1)
 rc=$?
 echo "$out"
