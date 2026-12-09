@@ -28,7 +28,7 @@
   --hero-active-bg: linear-gradient(145deg, #472B20 0%, #2C1E19 100%);
   --pulse-color: #F5A987;
   --pulse-shadow: rgba(245, 169, 135, 0.5);
-  --float-nav-bg: rgba(39, 27, 22, 0.84);
+  --float-nav-bg: rgba(39, 27, 22, 0.88);
   --float-nav-active-bubble: rgba(126, 67, 41, 0.82);
   --float-nav-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
@@ -62,7 +62,7 @@
   --hero-active-bg: linear-gradient(145deg, #FFE4D8 0%, #FCF0EB 100%);
   --pulse-color: #9A4824;
   --pulse-shadow: rgba(154, 72, 36, 0.35);
-  --float-nav-bg: rgba(252, 240, 235, 0.86);
+  --float-nav-bg: rgba(252, 240, 235, 0.9);
   --float-nav-active-bubble: rgba(255, 219, 204, 0.96);
   --float-nav-shadow: 0 12px 28px rgba(56, 19, 3, 0.14);
 }
@@ -97,7 +97,7 @@
     --hero-active-bg: linear-gradient(145deg, #FFE4D8 0%, #FCF0EB 100%);
     --pulse-color: #9A4824;
     --pulse-shadow: rgba(154, 72, 36, 0.35);
-    --float-nav-bg: rgba(252, 240, 235, 0.86);
+    --float-nav-bg: rgba(252, 240, 235, 0.9);
     --float-nav-active-bubble: rgba(255, 219, 204, 0.96);
     --float-nav-shadow: 0 12px 28px rgba(56, 19, 3, 0.14);
   }
@@ -118,7 +118,7 @@ body {
   padding:
     calc(20px + env(safe-area-inset-top, 0px))
     calc(16px + env(safe-area-inset-right, 0px))
-    calc(108px + env(safe-area-inset-bottom, 0px))
+    calc(116px + env(safe-area-inset-bottom, 0px))
     calc(16px + env(safe-area-inset-left, 0px));
   font-family: 'Roboto', 'Noto Sans', system-ui, -apple-system, sans-serif;
   background: var(--md-sys-color-background);
@@ -295,6 +295,13 @@ button {
   transition: transform 0.25s var(--ease-spring), background-color 0.2s var(--ease-expressive), opacity 0.2s;
 }
 
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
 button:active {
   transform: scale(0.94);
 }
@@ -377,7 +384,7 @@ button:disabled {
 .stat-value {
   font-size: 17px;
   font-weight: 700;
-  word-break: break-all;
+  overflow-wrap: anywhere;
 }
 
 .field-input {
@@ -606,7 +613,7 @@ textarea.config-editor:focus {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(94px + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%) translateY(20px);
   background: var(--md-sys-color-on-surface);
   color: var(--md-sys-color-surface);
