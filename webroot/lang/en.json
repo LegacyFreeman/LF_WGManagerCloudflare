@@ -1,5 +1,6 @@
 {
   "appTitle": "CF WARP",
+  "navTabsLabel": "Section navigation",
   "tabMain": "Status & Daemon",
   "tabConfig": "Config",
   "tabSettings": "Settings",
@@ -20,6 +21,8 @@
   "statState": "Daemon State",
   "stateActive": "Running",
   "stateStopped": "Stopped",
+  "notAvailable": "N/A",
+  "pingUnitMs": "ms",
   "autostartLabel": "Start on system boot",
   "autostartLoading": "Loading...",
   "autostartOn": "Enabled",
@@ -52,6 +55,7 @@
   "actionStart": "Start",
   "actionStop": "Stop",
   "actionRestart": "Restart",
+  "replyOk": "OK",
   "replyStarted": "Started",
   "replyStopped": "Stopped",
   "replyAlreadyRunning": "Already running",
