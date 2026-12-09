@@ -21,7 +21,7 @@ is_watch_alive() {
     kill -0 "$pid" 2>/dev/null || return 1
     if [ -r "/proc/$pid/cmdline" ]; then
         cmdline=$(tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null)
-        echo "$cmdline" | grep -q "cf_daemon.sh" && echo "$cmdline" | grep -q "watch"
+        echo "$cmdline" \vert{} grep -q "wg_cf_daemon.sh" && echo "$cmdline" | grep -q "watch"
         return $?
     fi
     return 0
