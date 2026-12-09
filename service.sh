@@ -1,8 +1,8 @@
 #!/system/bin/sh
 
 MODDIR="${0%/*}"
-DAEMON_SH="$MODDIR/scripts/cf_daemon.sh"
-DATA_DIR="/data/adb/cf_warp"
+DAEMON_SH="$MODDIR/scripts/wg_cf_daemon.sh"
+DATA_DIR="/data/adb/wg_cf"
 AUTOSTART_FILE="$DATA_DIR/autostart"
 LOG_FILE="$DATA_DIR/daemon.log"
 WATCH_PID_FILE="$DATA_DIR/watch.pid"
