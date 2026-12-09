@@ -29,6 +29,7 @@
   "logCardToggleLabel": "启用日志卡片显示",
   "logsTitle": "守护进程日志",
   "logsEmpty": "日志为空",
+  "btnClearLogs": "清空",
   "genTitle": "生成配置 (wgcf)",
   "licensePlaceholder": "WARP+ 密钥（可选）",
   "btnGen": "生成配置",
@@ -73,5 +74,6 @@
   "toastNetwatchOff": "已关闭网络监控",
   "toastLogCardOn": "已显示日志卡片",
   "toastLogCardOff": "已隐藏日志卡片",
+  "toastLogsCleared": "守护进程日志已清空",
   "toastGithubOpened": "已打开 LegacyFreeman 的 GitHub 主页"
 }
