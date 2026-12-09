@@ -25,6 +25,7 @@ let loadedLangs = {};
 let statsTimer = null;
 let enterBurstTimers = [];
 let statsInFlight = false;
+let mockLogText = '[2026-12-09 14:25:01] Starting native kernel WireGuard interface cfwarp0...\n[2026-12-09 14:25:03] Native WireGuard interface cfwarp0 is UP (Endpoint: 162.159.192.1:2408, IP: 172.68.xxx.xxx).\n';
 
 function resolveEffectiveLang(mode) {
   if (mode && mode !== 'system' && ['ru', 'en', 'zh'].includes(mode)) {
@@ -209,11 +210,13 @@ function runShell(cmd) {
         resolve({ errno: 0, stdout: 'version=v1.2.4\nversionCode=124\n' });
         return;
       }
+      if (cmd.includes(`: > "${LOG_PATH}"`)) {
+        mockLogText = '';
+        resolve({ errno: 0, stdout: '' });
+        return;
+      }
       if (cmd.includes(LOG_PATH)) {
-        resolve({
-          errno: 0,
-          stdout: '[2026-12-09 14:25:01] Starting native kernel WireGuard interface cfwarp0...\n[2026-12-09 14:25:03] Native WireGuard interface cfwarp0 is UP (Endpoint: 162.159.192.1:2408, IP: 172.68.xxx.xxx).\n'
-        });
+        resolve({ errno: 0, stdout: mockLogText });
         return;
       }
       resolve({
@@ -472,6 +475,19 @@ async function loadLogs() {
     }
   } catch (err) {
     console.warn('Failed to load daemon log:', err);
+  }
+}
+
+async function clearLogs() {
+  try {
+    const res = await runShell(`: > "${LOG_PATH}" 2>/dev/null`);
+    if (res.errno === 0) {
+      lastLogText = '';
+      renderLogOutput();
+      showToast(t('toastLogsCleared'));
+    }
+  } catch (err) {
+    console.warn('Failed to clear daemon log:', err);
   }
 }
 
