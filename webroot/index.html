@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cloudflare WARP · MD3 Expressive</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <div class="top-bar">
+      <h1 data-i18n="appTitle">CF WARP</h1>
+      <span class="badge-pill" id="ifaceBadge">cfwarp0</span>
+    </div>
+
+    <!-- Вкладка 1: Статус и демон -->
+    <div class="tab-panel active" id="panelMain">
+      <section class="hero-card" id="heroCard">
+        <div class="status-row">
+          <div class="pulse-dot"></div>
+          <div>
+            <div class="status-title" id="statusText">Проверка состояния...</div>
+            <div class="status-sub" id="endpointSub">Endpoint: —</div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button class="btn-start" id="btnStart" onclick="daemonAction('start')" data-i18n="btnStart">Старт</button>
+          <button class="btn-stop" id="btnStop" onclick="daemonAction('stop')" data-i18n="btnStop">Стоп</button>
+          <button class="btn-restart" id="btnRestart" onclick="daemonAction('restart')" data-i18n="btnRestart">Рестарт</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <span class="card-title" data-i18n="statsTitle">Статистика соединения</span>
+          <span class="card-meta" data-i18n="autoRefresh">Автообновление 15с</span>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-tile">
+            <div class="stat-label" data-i18n="statPing">Пинг (1.1.1.1)</div>
+            <div class="stat-value" id="statPing">—</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label" data-i18n="statIp">Внешний IP</div>
+            <div class="stat-value" id="statIp">—</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label" data-i18n="statRx">Получено (RX)</div>
+            <div class="stat-value" id="statRx">0 B</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label" data-i18n="statTx">Отправлено (TX)</div>
+            <div class="stat-value" id="statTx">0 B</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label" data-i18n="statUptime">Время работы</div>
+            <div class="stat-value" id="statUptime">00:00:00</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label" data-i18n="statState">Состояние демона</div>
+            <div class="stat-value" id="statState">Остановлен</div>
+          </div>
+        </div>
+
+        <div class="switch-row">
+          <label class="switch-label" for="autostartBtn" data-i18n="autostartLabel">Автозапуск при загрузке системы</label>
+          <button type="button" class="md-switch" id="autostartBtn" role="switch" aria-checked="false" onclick="toggleAutostart()">
+            <span class="md-switch-thumb"></span>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Вкладка 2: Генерация и конфиг -->
+    <div class="tab-panel" id="panelConfig">
+      <section class="card">
+        <div class="card-header">
+          <span class="card-title" data-i18n="genTitle">Генерация конфига (wgcf)</span>
+          <span class="card-meta">Cloudflare WARP</span>
+        </div>
+        <input type="text" id="licenseInput" class="field-input" data-i18n-placeholder="licensePlaceholder" placeholder="Ключ лицензии WARP+ (необязательно)" />
+        <div class="editor-actions">
+          <button class="btn-tonal" id="btnGen" onclick="generateConfig(false)" data-i18n="btnGen">Сгенерировать конфиг</button>
+          <button class="btn-tonal" id="btnGenRestart" onclick="generateConfig(true)" data-i18n="btnGenRestart">Сгенерировать и рестарт</button>
+        </div>
+        <div class="hint" data-i18n="genHint">Регистрирует аккаунт через wgcf и формирует готовый WireGuard-профиль в wgcf.conf.</div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <span class="card-title" data-i18n="editorTitle">Редактор конфига</span>
+          <button class="btn-outline" style="height:34px;padding:0 14px;font-size:12.5px;" onclick="copyConfig()" data-i18n="btnCopy">Копировать</button>
+        </div>
+        <textarea id="configArea" class="config-editor" spellcheck="false" placeholder="[Interface]&#10;PrivateKey = ..."></textarea>
+        <div class="editor-actions">
+          <button class="btn-tonal" onclick="saveConfig(false)" data-i18n="btnSave">Сохранить</button>
+          <button class="btn-tonal" onclick="saveConfig(true)" data-i18n="btnSaveRestart">Сохранить и рестарт</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Вкладка 3: Настройки -->
+    <div class="tab-panel" id="panelSettings">
+      <section class="card">
+        <div class="card-header">
+          <span class="card-title" data-i18n="netwatchTitle">Мониторинг сети и рукопожатие</span>
+          <span class="card-meta">Netwatch</span>
+        </div>
+        <div class="switch-row">
+          <label class="switch-label" for="netwatchBtn" data-i18n="netwatchLabel">Автообновление маршрутов и handshake при смене сети</label>
+          <button type="button" class="md-switch" id="netwatchBtn" role="switch" aria-checked="false" onclick="toggleNetwatch()">
+            <span class="md-switch-thumb"></span>
+          </button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <span class="card-title" data-i18n="themeTitle">Тема оформления</span>
+          <span class="card-meta">MD3</span>
+        </div>
+        <div class="segmented-row" id="themeGroup">
+          <button class="seg-btn" data-theme="system" onclick="setThemeMode('system')" data-i18n="themeSystem">Системная</button>
+          <button class="seg-btn" data-theme="dark" onclick="setThemeMode('dark')" data-i18n="themeDark">Тёмная</button>
+          <button class="seg-btn" data-theme="light" onclick="setThemeMode('light')" data-i18n="themeLight">Светлая</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <span class="card-title" data-i18n="langTitle">Язык интерфейса</span>
+          <span class="card-meta">i18n</span>
+        </div>
+        <div class="lang-grid" id="langGroup">
+          <button class="seg-btn" data-lang="system" onclick="setLangMode('system')" data-i18n="langSystem">Системный</button>
+          <button class="seg-btn" data-lang="ru" onclick="setLangMode('ru')">Русский</button>
+          <button class="seg-btn" data-lang="en" onclick="setLangMode('en')">English</button>
+          <button class="seg-btn" data-lang="zh" onclick="setLangMode('zh')">中文</button>
+        </div>
+      </section>
+
+      <section class="card author-card">
+        <div class="author-header">
+          <img
+            src="https://github.com/LegacyFreeman.png"
+            alt="LegacyFreeman"
+            class="author-avatar"
+            onerror="this.style.display='none'; document.getElementById('authorFallback').style.display='flex';"
+          />
+          <div class="author-avatar-fallback" id="authorFallback" style="display:none;">LF</div>
+          <div class="author-info">
+            <div class="author-name">LegacyFreeman</div>
+            <div class="author-handle">@LegacyFreeman · GitHub</div>
+          </div>
+        </div>
+        <p class="author-bio" data-i18n="authorBio">
+          Разработка кастомных ядер Linux/Android, модификация ROM и утилит для экосистемы KernelSU, настройка сетевой маршрутизации и инструментов автоматизации.
+        </p>
+        <div class="editor-actions" style="margin-top: 12px;">
+          <button class="btn-tonal" onclick="openGithubProfile()" data-i18n="openGithub">Открыть GitHub</button>
+        </div>
+      </section>
+
+      <footer class="module-version-footer">
+        <span data-i18n="moduleVersionLabel">Версия модуля</span>:
+        <strong id="moduleVersionText">...</strong>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Плавающая нижняя панель вкладок -->
+  <nav class="tabs" aria-label="Навигация по разделам">
+    <button type="button" class="tab-btn active" id="tabBtnMain" onclick="switchTab('main')">
+      <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 10.5L12 3l9 7.5" />
+        <path d="M5 9.5V20h14V9.5" />
+      </svg>
+      <span class="tab-label" data-i18n="tabMain">Статус и демон</span>
+    </button>
+
+    <button type="button" class="tab-btn" id="tabBtnConfig" onclick="switchTab('config')">
+      <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
+        <polyline points="14 2 14 8 20 8" />
+        <line x1="8" y1="13" x2="16" y2="13" />
+        <line x1="8" y1="17" x2="13" y2="17" />
+      </svg>
+      <span class="tab-label" data-i18n="tabConfig">Конфиг</span>
+    </button>
+
+    <button type="button" class="tab-btn" id="tabBtnSettings" onclick="switchTab('settings')">
+      <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3" />
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+      </svg>
+      <span class="tab-label" data-i18n="tabSettings">Настройки</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
