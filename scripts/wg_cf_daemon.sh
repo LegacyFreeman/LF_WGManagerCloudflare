@@ -2,7 +2,9 @@
 
 MODDIR="/data/adb/modules/lf_wmc"
 PROP_FILE="$MODDIR/module.prop"
-BASE_DESC="🛡️Native Kernel WireGuard for Cloudflare WARP (fast IPv4/IPv6 tunnel)"
+BASE_DESC_EN="🛡️Native Kernel WireGuard for Cloudflare WARP (fast IPv4/IPv6 tunnel)"
+BASE_DESC_RU="🛡️Нативный WireGuard в ядре для Cloudflare WARP (быстрый туннель IPv4/IPv6)"
+BASE_DESC_ZH="🛡️面向 Cloudflare WARP 的原生内核 WireGuard（高速 IPv4/IPv6 隧道）"
 DATA_DIR="/data/adb/wg_cf"
 BIN_DIR="$DATA_DIR/bin"
 CONF_FILE="$DATA_DIR/wgcf.conf"
@@ -18,6 +20,7 @@ UPLINK_STATE_FILE="$DATA_DIR/uplink.state"
 IP_CACHE_FILE="$DATA_DIR/public_ip.cache"
 PING_CACHE_FILE="$DATA_DIR/ping.cache"
 LOG_FILE="$DATA_DIR/daemon.log"
+LANG_DIR="$MODDIR/webroot/lang"
 IFACE="cfwarp0"
 RT_TABLE="51820"
 FWMARK="51820"
@@ -26,6 +29,28 @@ SLEEP_SCREEN_OFF="60"
 IP_CACHE_TTL="60"
 PING_CACHE_TTL="15"
 DNS6_PRIMARY="2606:4700:4700::1111"
+
+loc=$(settings get system system_locales 2>/dev/null)
+[ -n "$loc" ] && [ "$loc" != "null" ] || loc=$(getprop persist.sys.locale)
+[ -n "$loc" ] || loc=$(getprop ro.product.locale)
+
+case "$loc" in
+    ru*) LANG_UI=ru ;;
+    zh*) LANG_UI=zh ;;
+    *) LANG_UI=en ;;
+esac
+
+# Fallback на en, если для языка нет файла локализации
+[ -f "$LANG_DIR/$LANG_UI.json" ] || LANG_UI=en
+
+# m "English" "Russian" "Chinese (optional)"
+m() {
+    case "$LANG_UI" in
+        ru) echo "$2" ;;
+        zh) [ -n "$3" ] && echo "$3" || echo "$1" ;;
+        *) echo "$1" ;;
+    esac
+}
 
 mkdir -p "$DATA_DIR" "$BIN_DIR"
 export PATH="$BIN_DIR:/data/adb/ksu/bin:/system/bin:/system/xbin:$PATH"
@@ -263,14 +288,17 @@ update_module_description() {
     cur_ip="$2"
     [ -f "$PROP_FILE" ] || return 0
 
+    base_desc=$(m "$BASE_DESC_EN" "$BASE_DESC_RU" "$BASE_DESC_ZH")
+
     if [ "$is_up" = "1" ]; then
         if [ -n "$cur_ip" ] && [ "$cur_ip" != "N/A" ]; then
-            new_desc="Подключено: ${cur_ip} | ${BASE_DESC}"
+            status_prefix=$(m "Connected: ${cur_ip}" "Подключено: ${cur_ip}" "已连接: ${cur_ip}")
         else
-            new_desc="Подключено | ${BASE_DESC}"
+            status_prefix=$(m "Connected" "Подключено" "已连接")
         fi
+        new_desc="${status_prefix} | ${base_desc}"
     else
-        new_desc="$BASE_DESC"
+        new_desc="$base_desc"
     fi
 
     tmp_prop="$PROP_FILE.tmp"
@@ -380,7 +408,7 @@ trigger_handshake() {
 generate_cf_config() {
     lic="$1"
     wgcf_bin=$(get_wgcf_bin) || {
-        echo "ERR: бинарник wgcf не найден в $BIN_DIR"
+        echo "$(m "ERR: wgcf binary not found in $BIN_DIR" "ERR: бинарник wgcf не найден в $BIN_DIR" "ERR: 在 $BIN_DIR 中未找到 wgcf 二进制文件")"
         return 1
     }
 
@@ -391,7 +419,7 @@ generate_cf_config() {
         "$wgcf_bin" register --accept-tos >> "$LOG_FILE" 2>&1
         rc=$?
         if [ $rc -ne 0 ]; then
-            echo "ERR: ошибка wgcf register (см. daemon.log)"
+            echo "$(m "ERR: wgcf register failed (see daemon.log)" "ERR: ошибка wgcf register (см. daemon.log)" "ERR: wgcf register 失败（详见 daemon.log）")"
             return 1
         fi
     fi
@@ -400,7 +428,7 @@ generate_cf_config() {
         "$wgcf_bin" update --license-key "$lic" >> "$LOG_FILE" 2>&1
         rc=$?
         if [ $rc -ne 0 ]; then
-            echo "ERR: ошибка применения лицензии WARP+ (см. daemon.log)"
+            echo "$(m "ERR: failed to apply WARP+ license (see daemon.log)" "ERR: ошибка применения лицензии WARP+ (см. daemon.log)" "ERR: 应用 WARP+ 密钥失败（详见 daemon.log）")"
             return 1
         fi
     fi
@@ -409,14 +437,14 @@ generate_cf_config() {
     rc=$?
 
     if [ $rc -ne 0 ] || [ ! -f "$WGCF_PROFILE" ]; then
-        echo "ERR: ошибка wgcf генерации (см. daemon.log)"
+        echo "$(m "ERR: wgcf generate failed (see daemon.log)" "ERR: ошибка wgcf генерации (см. daemon.log)" "ERR: wgcf 生成配置失败（详见 daemon.log）")"
         return 1
     fi
 
     cp "$WGCF_PROFILE" "$CONF_FILE"
     chmod 0600 "$CONF_FILE"
     log_msg "Config generated and saved to $CONF_FILE."
-    echo "GENERATED_OK"
+    echo "$(m "GENERATED_OK" "СГЕНЕРИРОВАНО" "已生成")"
 }
 
 setup_routing() {
@@ -492,13 +520,13 @@ start_daemon() {
         cur_ip=$(fetch_public_ip "1")
         update_module_description "1" "$cur_ip"
         get_uplink_fingerprint > "$UPLINK_STATE_FILE"
-        echo "ALREADY_RUNNING"
+        echo "$(m "ALREADY_RUNNING" "УЖЕ ЗАПУЩЕНО" "已在运行")"
         return 0
     fi
 
     wg_bin=$(get_wg_bin) || {
         log_msg "ERROR: wg binary not found in $BIN_DIR."
-        echo "ERR_NO_WG"
+        echo "$(m "ERR_NO_WG" "ОШИБКА: нет бинарника wg" "错误：缺少 wg 二进制文件")"
         return 1
     }
 
@@ -521,7 +549,7 @@ start_daemon() {
 
     if ! ip link add dev "$IFACE" type wireguard >> "$LOG_FILE" 2>&1; then
         log_msg "ERROR: ip link add dev $IFACE type wireguard failed."
-        echo "ERR_LINK_ADD"
+        echo "$(m "ERR_LINK_ADD" "ОШИБКА: не удалось создать интерфейс" "错误：无法创建接口")"
         return 1
     fi
 
@@ -546,7 +574,7 @@ start_daemon() {
         log_msg "ERROR: wg setconf failed (rc=$wg_rc)."
         cleanup_routing
         ip link del dev "$IFACE" 2>/dev/null
-        echo "ERR_WG_SETCONF"
+        echo "$(m "ERR_WG_SETCONF" "ОШИБКА: сбой wg setconf" "错误：wg setconf 失败")"
         return 1
     fi
 
@@ -558,7 +586,7 @@ start_daemon() {
         log_msg "ERROR: interface $IFACE did not come UP."
         cleanup_routing
         ip link del dev "$IFACE" 2>/dev/null
-        echo "ERR_LINK_UP"
+        echo "$(m "ERR_LINK_UP" "ОШИБКА: интерфейс не поднялся" "错误：接口未能启动")"
         return 1
     fi
 
@@ -570,7 +598,7 @@ start_daemon() {
     cur_ip=$(fetch_public_ip "1")
     update_module_description "1" "$cur_ip"
     log_msg "Native WireGuard interface $IFACE is UP (Endpoint: $ep, IP: $cur_ip)."
-    echo "STARTED"
+    echo "$(m "STARTED" "ЗАПУЩЕНО" "已启动")"
     return 0
 }
 
@@ -586,7 +614,7 @@ stop_daemon() {
     log_msg "Stopping WireGuard interface $IFACE..."
     down_interface
     log_msg "Stopped."
-    echo "STOPPED"
+    echo "$(m "STOPPED" "ОСТАНОВЛЕНО" "已停止")"
 }
 
 restart_daemon() {
@@ -758,7 +786,7 @@ set_flag_value() {
     prefix="$2"
     val=$(printf "%s" "$3" | tr -d '[:space:]')
     if [ "$val" != "0" ] && [ "$val" != "1" ]; then
-        echo "ERR_INVALID_FLAG"
+        echo "$(m "ERR_INVALID_FLAG" "ERR_INVALID_FLAG" "ERR_INVALID_FLAG")"
         return 1
     fi
     echo "$val" > "$file"
@@ -778,3 +806,6 @@ case "$1" in
     set-netwatch) set_flag_value "$NETWATCH_FILE" "NETWATCH" "$2" ;;
     *) echo "Usage: $0 {start|stop|restart|ensure|watch|post-boot-heal|generate [license]|stats|set-autostart 0|1|set-netwatch 0|1}" ;;
 esac
+```[cite: 6]
+
+Если WebUI или какой-то другой скрипт сверяется именно с ключами вроде `STOPPED` или `STARTED`, скажи — вернём для них строгие коды или оставим как есть.
