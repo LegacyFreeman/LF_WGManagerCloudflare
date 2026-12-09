@@ -74,7 +74,10 @@
       <section class="card" id="logCard" style="display: none;">
         <div class="card-header">
           <span class="card-title" data-i18n="logsTitle">Логи демона</span>
-          <button type="button" class="btn-outline" style="height:34px;padding:0 14px;font-size:12.5px;" onclick="loadLogs()" data-i18n="btnReload">Обновить</button>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn-outline" style="height:34px;padding:0 12px;font-size:12.5px;" onclick="loadLogs()" data-i18n="btnReload">Обновить</button>
+            <button type="button" class="btn-outline" style="height:34px;padding:0 12px;font-size:12.5px;" onclick="clearLogs()" data-i18n="btnClearLogs">Очистить</button>
+          </div>
         </div>
         <pre class="log-box" id="logOutput" data-i18n="logsEmpty">Лог пока пуст</pre>
       </section>
