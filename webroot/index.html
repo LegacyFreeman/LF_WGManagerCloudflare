@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LF WGManagerCloudflare</title>
+  <title>CF WARP</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="app">
     <div class="top-bar">
-      <h1 data-i18n="appTitle">LF WGManagerCloudflare</h1>
+      <h1 data-i18n="appTitle">CF WARP</h1>
       <span class="badge-pill" id="ifaceBadge">cfwarp0</span>
     </div>
 
@@ -59,7 +59,7 @@
           </div>
           <div class="stat-tile">
             <div class="stat-label" data-i18n="statState">Состояние демона</div>
-            <div class="stat-value" id="statState">Остановлен</div>
+            <div class="stat-value" id="statState" data-i18n="stateStopped">Остановлен</div>
           </div>
         </div>
 
@@ -69,6 +69,14 @@
             <span class="md-switch-thumb"></span>
           </button>
         </div>
+      </section>
+
+      <section class="card" id="logCard" style="display: none;">
+        <div class="card-header">
+          <span class="card-title" data-i18n="logsTitle">Логи демона</span>
+          <button type="button" class="btn-outline" style="height:34px;padding:0 14px;font-size:12.5px;" onclick="loadLogs()" data-i18n="btnReload">Обновить</button>
+        </div>
+        <pre class="log-box" id="logOutput" data-i18n="logsEmpty">Лог пока пуст</pre>
       </section>
     </div>
 
@@ -104,19 +112,6 @@
     <div class="tab-panel" id="panelSettings">
       <section class="card">
         <div class="card-header">
-          <span class="card-title" data-i18n="netwatchTitle">Мониторинг сети и рукопожатие</span>
-          <span class="card-meta">Netwatch</span>
-        </div>
-        <div class="switch-row">
-          <label class="switch-label" for="netwatchBtn" data-i18n="netwatchLabel">Автообновление маршрутов и handshake при смене сети</label>
-          <button type="button" class="md-switch" id="netwatchBtn" role="switch" aria-checked="false" onclick="toggleNetwatch()">
-            <span class="md-switch-thumb"></span>
-          </button>
-        </div>
-      </section>
-
-      <section class="card">
-        <div class="card-header">
           <span class="card-title" data-i18n="themeTitle">Тема оформления</span>
           <span class="card-meta">MD3</span>
         </div>
@@ -137,6 +132,25 @@
           <button type="button" class="seg-btn" data-lang="ru" onclick="setLangMode('ru')">Русский</button>
           <button type="button" class="seg-btn" data-lang="en" onclick="setLangMode('en')">English</button>
           <button type="button" class="seg-btn" data-lang="zh" onclick="setLangMode('zh')">中文</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <span class="card-title" data-i18n="netwatchTitle">Мониторинг сети и рукопожатие</span>
+          <span class="card-meta">Netwatch</span>
+        </div>
+        <div class="switch-row">
+          <label class="switch-label" for="netwatchBtn" data-i18n="netwatchLabel">Автообновление маршрутов и handshake при смене сети</label>
+          <button type="button" class="md-switch" id="netwatchBtn" role="switch" aria-checked="false" onclick="toggleNetwatch()">
+            <span class="md-switch-thumb"></span>
+          </button>
+        </div>
+        <div class="switch-row">
+          <label class="switch-label" for="logcardBtn" data-i18n="logCardToggleLabel">Вкл. отображение карточки с логами</label>
+          <button type="button" class="md-switch" id="logcardBtn" role="switch" aria-checked="false" onclick="toggleLogCard()">
+            <span class="md-switch-thumb"></span>
+          </button>
         </div>
       </section>
 
@@ -198,7 +212,7 @@
     </button>
   </nav>
 
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="app.js"></script>
 </body>
 </html>
