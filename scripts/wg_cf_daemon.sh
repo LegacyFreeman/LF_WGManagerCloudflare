@@ -265,12 +265,10 @@ update_module_description() {
 
     if [ "$is_up" = "1" ]; then
         if [ -n "$cur_ip" ] && [ "$cur_ip" != "N/A" ]; then
-            status_line="🌐Подключено: $cur_ip"
+            new_desc="Подключено: ${cur_ip} | ${BASE_DESC}"
         else
-            status_line="🌐Подключено"
+            new_desc="Подключено | ${BASE_DESC}"
         fi
-        new_desc="$BASE_DESC
-$status_line"
     else
         new_desc="$BASE_DESC"
     fi
