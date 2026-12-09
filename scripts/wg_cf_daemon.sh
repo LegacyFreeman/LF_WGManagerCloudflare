@@ -1,9 +1,9 @@
 #!/system/bin/sh
 
-MODDIR="/data/adb/modules/cf_warp_ksu"
+MODDIR="/data/adb/modules/lf_wmc"
 PROP_FILE="$MODDIR/module.prop"
-BASE_DESC="Native kernel WireGuard for Cloudflare WARP"
-DATA_DIR="/data/adb/cf_warp"
+BASE_DESC="🛡️Native Kernel WireGuard for Cloudflare WARP (fast IPv4/IPv6 tunnel)"
+DATA_DIR="/data/adb/wg_cf"
 BIN_DIR="$DATA_DIR/bin"
 CONF_FILE="$DATA_DIR/wgcf.conf"
 WGCF_PROFILE="$DATA_DIR/wgcf-profile.conf"
@@ -394,7 +394,7 @@ generate_cf_config() {
     rc=$?
 
     if [ $rc -ne 0 ] || [ ! -f "$WGCF_PROFILE" ]; then
-        echo "ERR: ошибка wgcf generate (см. daemon.log)"
+        echo "ERR: ошибка wgcf генерации (см. daemon.log)"
         return 1
     fi
 
