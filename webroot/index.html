@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LF WGManagerCloudflare</title>
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -19,15 +19,15 @@
         <div class="status-row">
           <div class="pulse-dot"></div>
           <div>
-            <div class="status-title" id="statusText">Проверка состояния...</div>
+            <div class="status-title" id="statusText" data-i18n="checking">Проверка состояния...</div>
             <div class="status-sub" id="endpointSub">Endpoint: —</div>
           </div>
         </div>
 
         <div class="controls">
-          <button class="btn-start" id="btnStart" onclick="daemonAction('start')" data-i18n="btnStart">Старт</button>
-          <button class="btn-stop" id="btnStop" onclick="daemonAction('stop')" data-i18n="btnStop">Стоп</button>
-          <button class="btn-restart" id="btnRestart" onclick="daemonAction('restart')" data-i18n="btnRestart">Рестарт</button>
+          <button type="button" class="btn-start" id="btnStart" onclick="daemonAction('start')" data-i18n="btnStart">Старт</button>
+          <button type="button" class="btn-stop" id="btnStop" onclick="daemonAction('stop')" data-i18n="btnStop">Стоп</button>
+          <button type="button" class="btn-restart" id="btnRestart" onclick="daemonAction('restart')" data-i18n="btnRestart">Рестарт</button>
         </div>
       </section>
 
@@ -81,8 +81,8 @@
         </div>
         <input type="text" id="licenseInput" class="field-input" data-i18n-placeholder="licensePlaceholder" placeholder="Ключ лицензии WARP+ (необязательно)" />
         <div class="editor-actions">
-          <button class="btn-tonal" id="btnGen" onclick="generateConfig(false)" data-i18n="btnGen">Сгенерировать конфиг</button>
-          <button class="btn-tonal" id="btnGenRestart" onclick="generateConfig(true)" data-i18n="btnGenRestart">Сгенерировать и рестарт</button>
+          <button type="button" class="btn-tonal" id="btnGen" onclick="generateConfig(false)" data-i18n="btnGen">Сгенерировать конфиг</button>
+          <button type="button" class="btn-tonal" id="btnGenRestart" onclick="generateConfig(true)" data-i18n="btnGenRestart">Сгенерировать и рестарт</button>
         </div>
         <div class="hint" data-i18n="genHint">Регистрирует аккаунт через wgcf и формирует готовый WireGuard-профиль в wgcf.conf.</div>
       </section>
@@ -90,12 +90,12 @@
       <section class="card">
         <div class="card-header">
           <span class="card-title" data-i18n="editorTitle">Редактор конфига</span>
-          <button class="btn-outline" style="height:34px;padding:0 14px;font-size:12.5px;" onclick="copyConfig()" data-i18n="btnCopy">Копировать</button>
+          <button type="button" class="btn-outline" style="height:34px;padding:0 14px;font-size:12.5px;" onclick="copyConfig()" data-i18n="btnCopy">Копировать</button>
         </div>
         <textarea id="configArea" class="config-editor" spellcheck="false" placeholder="[Interface]&#10;PrivateKey = ..."></textarea>
         <div class="editor-actions">
-          <button class="btn-tonal" onclick="saveConfig(false)" data-i18n="btnSave">Сохранить</button>
-          <button class="btn-tonal" onclick="saveConfig(true)" data-i18n="btnSaveRestart">Сохранить и рестарт</button>
+          <button type="button" class="btn-tonal" onclick="saveConfig(false)" data-i18n="btnSave">Сохранить</button>
+          <button type="button" class="btn-tonal" onclick="saveConfig(true)" data-i18n="btnSaveRestart">Сохранить и рестарт</button>
         </div>
       </section>
     </div>
@@ -121,9 +121,9 @@
           <span class="card-meta">MD3</span>
         </div>
         <div class="segmented-row" id="themeGroup">
-          <button class="seg-btn" data-theme="system" onclick="setThemeMode('system')" data-i18n="themeSystem">Системная</button>
-          <button class="seg-btn" data-theme="dark" onclick="setThemeMode('dark')" data-i18n="themeDark">Тёмная</button>
-          <button class="seg-btn" data-theme="light" onclick="setThemeMode('light')" data-i18n="themeLight">Светлая</button>
+          <button type="button" class="seg-btn" data-theme="system" onclick="setThemeMode('system')" data-i18n="themeSystem">Системная</button>
+          <button type="button" class="seg-btn" data-theme="dark" onclick="setThemeMode('dark')" data-i18n="themeDark">Тёмная</button>
+          <button type="button" class="seg-btn" data-theme="light" onclick="setThemeMode('light')" data-i18n="themeLight">Светлая</button>
         </div>
       </section>
 
@@ -133,10 +133,10 @@
           <span class="card-meta">i18n</span>
         </div>
         <div class="lang-grid" id="langGroup">
-          <button class="seg-btn" data-lang="system" onclick="setLangMode('system')" data-i18n="langSystem">Системный</button>
-          <button class="seg-btn" data-lang="ru" onclick="setLangMode('ru')">Русский</button>
-          <button class="seg-btn" data-lang="en" onclick="setLangMode('en')">English</button>
-          <button class="seg-btn" data-lang="zh" onclick="setLangMode('zh')">中文</button>
+          <button type="button" class="seg-btn" data-lang="system" onclick="setLangMode('system')" data-i18n="langSystem">Системный</button>
+          <button type="button" class="seg-btn" data-lang="ru" onclick="setLangMode('ru')">Русский</button>
+          <button type="button" class="seg-btn" data-lang="en" onclick="setLangMode('en')">English</button>
+          <button type="button" class="seg-btn" data-lang="zh" onclick="setLangMode('zh')">中文</button>
         </div>
       </section>
 
@@ -158,7 +158,7 @@
           Разработка кастомных ядер Linux/Android, модификация ROM и утилит для экосистемы KernelSU, настройка сетевой маршрутизации и инструментов автоматизации.
         </p>
         <div class="editor-actions" style="margin-top: 12px;">
-          <button class="btn-tonal" onclick="openGithubProfile()" data-i18n="openGithub">Открыть GitHub</button>
+          <button type="button" class="btn-tonal" onclick="openGithubProfile()" data-i18n="openGithub">Открыть GitHub</button>
         </div>
       </section>
 
