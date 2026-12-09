@@ -1,0 +1,184 @@
+name: Build and Release Module
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (optional, e.g. v1.2.0; empty = from module.prop)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  GIT_DEFAULT_HASH: sha256
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Clone repository (SHA-256 compatible)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git clone --branch main "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" repo
+          cd repo
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Resolve module directory and metadata
+        id: meta
+        run: |
+          set -euo pipefail
+          cd repo
+
+          MODULE_DIR="."
+          if [ ! -f "./module.prop" ]; then
+            for candidate in "cf_wg" "cloudflare_wg" "module"; do
+              if [ -f "${candidate}/module.prop" ]; then
+                MODULE_DIR="$candidate"
+                break
+              fi
+            done
+          fi
+
+          if [ "$MODULE_DIR" = "." ] && [ ! -f "./module.prop" ]; then
+            FOUND_PROP=$(find . -maxdepth 2 -name "module.prop" -not -path "./.git/*" -not -path "./.github/*" | head -n1 || true)
+            if [ -n "$FOUND_PROP" ]; then
+              MODULE_DIR="$(dirname "$FOUND_PROP" | sed 's|^\./||')"
+            else
+              echo "Error: module.prop not found in repository" >&2
+              exit 1
+            fi
+          fi
+
+          PROP_FILE="${MODULE_DIR}/module.prop"
+          MOD_ID=$(grep -E '^id=' "$PROP_FILE" | head -n1 | cut -d'=' -f2- | tr -d '\r' || true)
+          VERSION=$(grep -E '^version=' "$PROP_FILE" | head -n1 | cut -d'=' -f2- | tr -d '\r')
+          VERSION_CODE=$(grep -E '^versionCode=' "$PROP_FILE" | head -n1 | cut -d'=' -f2- | tr -d '\r')
+
+          if [ -z "$VERSION" ] || [ -z "$VERSION_CODE" ]; then
+            echo "Error: version or versionCode missing in $PROP_FILE" >&2
+            exit 1
+          fi
+
+          RAW_TAG="${{ inputs.tag }}"
+          if [ -n "$RAW_TAG" ]; then
+            TAG_NAME="$RAW_TAG"
+          else
+            TAG_NAME="v${VERSION#v}"
+          fi
+
+          if [[ "$TAG_NAME" != v* ]]; then
+            TAG_NAME="v${TAG_NAME}"
+          fi
+
+          SAFE_NAME="${MOD_ID:-cf_wg}"
+          ZIP_NAME="${SAFE_NAME}-${TAG_NAME}.zip"
+
+          echo "Using module directory: $MODULE_DIR"
+          echo "module_dir=$MODULE_DIR" >> "$GITHUB_OUTPUT"
+          echo "tag_name=$TAG_NAME" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "zip_name=$ZIP_NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Build module zip and SHA256 checksum
+        run: |
+          set -euo pipefail
+
+          mkdir -p dist
+          ZIP_PATH="$(pwd)/dist/${{ steps.meta.outputs.zip_name }}"
+          SRC_DIR="repo/${{ steps.meta.outputs.module_dir }}"
+
+          (
+            cd "$SRC_DIR"
+
+            # Гарантируем права на исполнение для бинарников и скриптов перед упаковкой
+            [ -d "bin" ] && chmod -R 0755 bin
+            [ -d "scripts" ] && find scripts -type f -name "*.sh" -exec chmod 0755 {} +
+            for sh_file in action.sh customize.sh service.sh post-fs-data.sh; do
+              [ -f "$sh_file" ] && chmod 0755 "$sh_file"
+            done
+
+            TARGETS=()
+            for item in \
+              module.prop \
+              customize.sh \
+              service.sh \
+              post-fs-data.sh \
+              action.sh \
+              bin \
+              scripts \
+              webroot \
+              system
+            do
+              [ -e "$item" ] && TARGETS+=("$item")
+            done
+
+            if [ ${#TARGETS[@]} -eq 0 ]; then
+              echo "Error: no module files found to pack in $SRC_DIR" >&2
+              exit 1
+            fi
+
+            zip -r9 "$ZIP_PATH" "${TARGETS[@]}" \
+              -x "*.DS_Store" "__MACOSX/*" "*.git/*" ".git/*" "*.github/*" ".github/*"
+          )
+
+          (
+            cd dist
+            sha256sum "${{ steps.meta.outputs.zip_name }}" > SHA256SUMS.txt
+          )
+
+          echo "Archive contents:"
+          unzip -l "$ZIP_PATH"
+          cat dist/SHA256SUMS.txt
+
+      - name: Generate update.json and push to main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd repo
+
+          TAG_NAME="${{ steps.meta.outputs.tag_name }}"
+          ZIP_NAME="${{ steps.meta.outputs.zip_name }}"
+          VERSION="${{ steps.meta.outputs.version }}"
+          VERSION_CODE="${{ steps.meta.outputs.version_code }}"
+
+          jq -n \
+            --arg ver "$VERSION" \
+            --argjson code "$VERSION_CODE" \
+            --arg zip_url "https://github.com/${{ github.repository }}/releases/download/${TAG_NAME}/${ZIP_NAME}" \
+            --arg changelog "https://raw.githubusercontent.com/${{ github.repository }}/main/CHANGELOG.md" \
+            '{
+              version: $ver,
+              versionCode: $code,
+              zipUrl: $zip_url,
+              changelog: $changelog
+            }' > update.json
+
+          cat update.json
+
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          git add update.json
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(release): update update.json to ${VERSION}"
+            git push origin main
+          else
+            echo "update.json is already up to date"
+          fi
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag_name }}
+          target_commitish: main
+          name: "${{ steps.meta.outputs.tag_name }} (${{ steps.meta.outputs.version }})"
+          generate_release_notes: true
+          files: |
+            dist/${{ steps.meta.outputs.zip_name }}
+            dist/SHA256SUMS.txt
