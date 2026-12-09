@@ -1,4 +1,4 @@
-const SCRIPT_PATH = '/data/adb/modules/lf_wmc/scripts/cf_daemon.sh';
+const SCRIPT_PATH = '/data/adb/modules/lf_wmc/scripts/wg_cf_daemon.sh';
 const PROP_PATH = '/data/adb/modules/lf_wmc/module.prop';
 const CONF_PATH = '/data/adb/wg_cf/wgcf.conf';
 const GITHUB_URL = 'https://github.com/LegacyFreeman';
@@ -40,7 +40,9 @@ async function loadLangFile(code) {
     if (resp.ok) {
       loadedLangs[code] = await resp.json();
     }
-  } catch (_) {}
+  } catch (err) {
+    console.warn(`Failed to load lang/${code}.json:`, err);
+  }
 }
 
 function t(key) {
@@ -92,6 +94,7 @@ function setTextById(id, value) {
 function applyTranslations() {
   const activeLang = resolveEffectiveLang(langMode);
   document.documentElement.lang = activeLang;
+  document.title = t('appTitle');
 
   document.querySelectorAll('[data-i18n]').forEach((el) => {
     const key = el.getAttribute('data-i18n');
@@ -188,7 +191,7 @@ function runShell(cmd) {
       }
     } else {
       if (cmd.includes('module.prop')) {
-        resolve({ errno: 0, stdout: 'version=v1.2.0\nversionCode=120\n' });
+        resolve({ errno: 0, stdout: 'version=v1.2.4\nversionCode=124\n' });
         return;
       }
       resolve({
@@ -204,7 +207,7 @@ function runShell(cmd) {
           uptime_sec: 1420,
           autostart: 1,
           netwatch: 1,
-          config: '[Interface]\nPrivateKey = DEMO_GENERATED_KEY\nAddress = 172.16.0.2/32\nDNS = 1.1.1.1\nMTU = 1280\n\n[Peer]\nPublicKey = bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=\nAllowedIPs = 0.0.0.0/0\nEndpoint = engage.cloudflareclient.com:2408\n'
+          config: '[Interface]\nPrivateKey = ********\nAddress = 172.16.0.2/32\nDNS = 1.1.1.1\nMTU = 1280\n\n[Peer]\nPublicKey = bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=\nAllowedIPs = 0.0.0.0/0\nEndpoint = engage.cloudflareclient.com:2408\n'
         })
       });
     }
@@ -281,7 +284,10 @@ function encodeBase64Utf8(str) {
     }
     return btoa(bin);
   }
-  return btoa(unescape(encodeURIComponent(str)));
+  const utf8 = encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, (_, p1) =>
+    String.fromCharCode(parseInt(p1, 16))
+  );
+  return btoa(utf8);
 }
 
 async function daemonAction(action) {
@@ -413,7 +419,10 @@ async function loadStats(forceConfig) {
   statsInFlight = true;
   try {
     const res = await runShell(`sh "${SCRIPT_PATH}" stats`);
-    if (res.errno !== 0 || !res.stdout) return;
+    if (res.errno !== 0 || !res.stdout) {
+      console.warn('Stats command failed:', res.errno, res.stdout);
+      return;
+    }
 
     const data = parseStatsJson(res.stdout);
     if (!data) return;
@@ -442,13 +451,14 @@ async function loadStats(forceConfig) {
 
     const area = document.getElementById('configArea');
     if (area && typeof data.config === 'string') {
-      const parsedConf = data.config.replace(/\\n/g, '\n');
+      const parsedConf = data.config.replace(/\\n/g, '\n').replace(/\\t/g, '\t');
       lastLoadedConfig = parsedConf;
       if (forceConfig || !isEditingConfig) {
         area.value = parsedConf;
       }
     }
-  } catch (_) {
+  } catch (err) {
+    console.warn('Failed to parse stats JSON:', err);
   } finally {
     statsInFlight = false;
   }
