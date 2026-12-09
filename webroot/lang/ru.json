@@ -29,6 +29,7 @@
   "logCardToggleLabel": "Вкл. отображение карточки с логами",
   "logsTitle": "Логи демона",
   "logsEmpty": "Лог пока пуст",
+  "btnClearLogs": "Очистить",
   "genTitle": "Генерация конфига (wgcf)",
   "licensePlaceholder": "Ключ лицензии WARP+ (необязательно)",
   "btnGen": "Сгенерировать конфиг",
@@ -73,5 +74,6 @@
   "toastNetwatchOff": "Мониторинг сети выключён",
   "toastLogCardOn": "Карточка логов включена",
   "toastLogCardOff": "Карточка логов выключена",
+  "toastLogsCleared": "Лог демона очищен",
   "toastGithubOpened": "Открыт профиль LegacyFreeman на GitHub"
 }
