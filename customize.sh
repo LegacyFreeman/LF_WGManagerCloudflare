@@ -45,6 +45,7 @@ mkdir -p "$DATA_BIN_DIR"
 
 if [ -d "$MODPATH/bin" ]; then
     ui_print "- Installing binaries to $DATA_BIN_DIR..."
+    rm -rf "${DATA_BIN_DIR:?}"/*
     for f in "$MODPATH/bin"/*; do
         [ -e "$f" ] || continue
         cp -f "$f" "$DATA_BIN_DIR/"
