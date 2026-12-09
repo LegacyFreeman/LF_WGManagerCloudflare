@@ -25,6 +25,7 @@ WATCH_INTERVAL="15"
 SLEEP_SCREEN_OFF="60"
 IP_CACHE_TTL="60"
 PING_CACHE_TTL="15"
+DNS6_PRIMARY="2606:4700:4700::1111"
 
 mkdir -p "$DATA_DIR" "$BIN_DIR"
 export PATH="$BIN_DIR:/data/adb/ksu/bin:/system/bin:/system/xbin:$PATH"
@@ -57,7 +58,7 @@ if [ ! -f "$CONF_FILE" ]; then
     cat <<'EOF' > "$CONF_FILE"
 [Interface]
 PrivateKey = REPLACE_WITH_YOUR_PRIVATE_KEY
-Address = 172.16.0.2/32, 2606:4700:110:8xxx::x/128
+Address = 172.16.0.2/32, 2606:4700:110:8000::1/128
 DNS = 1.1.1.1, 1.0.0.1
 MTU = 1280
 
@@ -175,7 +176,7 @@ get_uplink_table() {
         fi
     fi
 
-    for tbl in wlan0 rmnet_data2 rmnet_data1 rmnet_data0; do
+    for tbl in wlan0 rmnet_data3 rmnet_data2 rmnet_data1 rmnet_data0 ccmni0; do
         if ip route show table "$tbl" 2>/dev/null | grep -q "default"; then
             printf "%s" "$tbl"
             return 0
@@ -264,23 +265,34 @@ update_module_description() {
 
     if [ "$is_up" = "1" ]; then
         if [ -n "$cur_ip" ] && [ "$cur_ip" != "N/A" ]; then
-            new_desc="✓ Работает: $cur_ip · $BASE_DESC"
+            status_line="🌐Подключено: $cur_ip"
         else
-            new_desc="✓ Работает · $BASE_DESC"
+            status_line="🌐Подключено"
         fi
+        new_desc="$BASE_DESC
+$status_line"
     else
         new_desc="$BASE_DESC"
     fi
 
-    current_line=$(grep '^description=' "$PROP_FILE" 2>/dev/null | head -n 1)
-    [ "$current_line" = "description=$new_desc" ] && return 0
-
-    safe_desc=$(printf "%s" "$new_desc" | sed 's/[&/\]/\\&/g')
-    if grep -q '^description=' "$PROP_FILE" 2>/dev/null; then
-        sed -i "s/^description=.*/description=$safe_desc/" "$PROP_FILE" 2>/dev/null
-    else
-        printf "\ndescription=%s\n" "$new_desc" >> "$PROP_FILE"
-    fi
+    tmp_prop="$PROP_FILE.tmp"
+    awk -v val="$new_desc" '
+        BEGIN { replaced = 0 }
+        /^description=/ {
+            if (!replaced) {
+                printf "description=%s\n", val
+                replaced = 1
+            }
+            next
+        }
+        { print }
+        END {
+            if (!replaced) {
+                printf "description=%s\n", val
+            }
+        }
+    ' "$PROP_FILE" > "$tmp_prop" 2>/dev/null && [ -s "$tmp_prop" ] && mv "$tmp_prop" "$PROP_FILE"
+    rm -f "$tmp_prop" 2>/dev/null
 }
 
 setup_dns() {
@@ -296,27 +308,24 @@ setup_dns() {
 
     ip route replace "$dns1/32" dev "$IFACE" table "$RT_TABLE" 2>/dev/null
     ip route replace "$dns2/32" dev "$IFACE" table "$RT_TABLE" 2>/dev/null
-
-    if ip -6 route show table main >/dev/null 2>&1; then
-        ip -6 route replace "2606:4700:4700::1111/128" dev "$IFACE" table "$RT_TABLE" 2>/dev/null
-    fi
+    ip -6 route replace "$DNS6_PRIMARY/128" dev "$IFACE" table "$RT_TABLE" 2>/dev/null
 
     if command -v iptables >/dev/null 2>&1; then
-        while iptables -t nat -D OUTPUT -p udp --dport 53 -j DNAT --to-destination "$dns1:53" 2>/dev/null; do :; done
-        while iptables -t nat -D OUTPUT -p tcp --dport 53 -j DNAT --to-destination "$dns1:53" 2>/dev/null; do :; done
-        while iptables -t nat -D OUTPUT -p udp --dport 53 -j DNAT --to-destination "$dns2:53" 2>/dev/null; do :; done
-        while iptables -t nat -D OUTPUT -p tcp --dport 53 -j DNAT --to-destination "$dns2:53" 2>/dev/null; do :; done
+        for dst in "$dns1" "$dns2" "1.1.1.1" "1.0.0.1"; do
+            while iptables -t nat -D OUTPUT -p udp --dport 53 -j DNAT --to-destination "$dst:53" 2>/dev/null; do :; done
+            while iptables -t nat -D OUTPUT -p tcp --dport 53 -j DNAT --to-destination "$dst:53" 2>/dev/null; do :; done
+        done
 
         iptables -t nat -I OUTPUT 1 -p udp --dport 53 -j DNAT --to-destination "$dns1:53" 2>/dev/null
         iptables -t nat -I OUTPUT 1 -p tcp --dport 53 -j DNAT --to-destination "$dns1:53" 2>/dev/null
     fi
 
     if command -v ip6tables >/dev/null 2>&1; then
-        while ip6tables -t nat -D OUTPUT -p udp --dport 53 -j DNAT --to-destination "[2606:4700:4700::1111]:53" 2>/dev/null; do :; done
-        while ip6tables -t nat -D OUTPUT -p tcp --dport 53 -j DNAT --to-destination "[2606:4700:4700::1111]:53" 2>/dev/null; do :; done
+        while ip6tables -t nat -D OUTPUT -p udp --dport 53 -j DNAT --to-destination "[$DNS6_PRIMARY]:53" 2>/dev/null; do :; done
+        while ip6tables -t nat -D OUTPUT -p tcp --dport 53 -j DNAT --to-destination "[$DNS6_PRIMARY]:53" 2>/dev/null; do :; done
 
-        ip6tables -t nat -I OUTPUT 1 -p udp --dport 53 -j DNAT --to-destination "[2606:4700:4700::1111]:53" 2>/dev/null
-        ip6tables -t nat -I OUTPUT 1 -p tcp --dport 53 -j DNAT --to-destination "[2606:4700:4700::1111]:53" 2>/dev/null
+        ip6tables -t nat -I OUTPUT 1 -p udp --dport 53 -j DNAT --to-destination "[$DNS6_PRIMARY]:53" 2>/dev/null
+        ip6tables -t nat -I OUTPUT 1 -p tcp --dport 53 -j DNAT --to-destination "[$DNS6_PRIMARY]:53" 2>/dev/null
     fi
 
     log_msg "DNS configured: $dns1, $dns2 via $IFACE (NAT port 53 -> $dns1:53)."
@@ -333,15 +342,15 @@ cleanup_dns() {
     setprop net.dns2 "" 2>/dev/null
 
     if command -v iptables >/dev/null 2>&1; then
-        for target_dns in "$dns1" "$dns2" "1.1.1.1" "1.0.0.1"; do
-            while iptables -t nat -D OUTPUT -p udp --dport 53 -j DNAT --to-destination "$target_dns:53" 2>/dev/null; do :; done
-            while iptables -t nat -D OUTPUT -p tcp --dport 53 -j DNAT --to-destination "$target_dns:53" 2>/dev/null; do :; done
+        for dst in "$dns1" "$dns2" "1.1.1.1" "1.0.0.1"; do
+            while iptables -t nat -D OUTPUT -p udp --dport 53 -j DNAT --to-destination "$dst:53" 2>/dev/null; do :; done
+            while iptables -t nat -D OUTPUT -p tcp --dport 53 -j DNAT --to-destination "$dst:53" 2>/dev/null; do :; done
         done
     fi
 
     if command -v ip6tables >/dev/null 2>&1; then
-        while ip6tables -t nat -D OUTPUT -p udp --dport 53 -j DNAT --to-destination "[2606:4700:4700::1111]:53" 2>/dev/null; do :; done
-        while ip6tables -t nat -D OUTPUT -p tcp --dport 53 -j DNAT --to-destination "[2606:4700:4700::1111]:53" 2>/dev/null; do :; done
+        while ip6tables -t nat -D OUTPUT -p udp --dport 53 -j DNAT --to-destination "[$DNS6_PRIMARY]:53" 2>/dev/null; do :; done
+        while ip6tables -t nat -D OUTPUT -p tcp --dport 53 -j DNAT --to-destination "[$DNS6_PRIMARY]:53" 2>/dev/null; do :; done
     fi
 }
 
@@ -452,7 +461,7 @@ cleanup_routing() {
 
     ip -6 rule del fwmark "$FWMARK" priority 90 2>/dev/null
     ip -6 rule del fwmark "$FWMARK" lookup main priority 100 2>/dev/null
-    ip -6 rule del from all lookup "$RT_TABLE" priority 2>/dev/null
+    ip -6 rule del from all lookup "$RT_TABLE" priority 200 2>/dev/null
     ip -6 route flush table "$RT_TABLE" 2>/dev/null
 
     cleanup_dns
@@ -529,6 +538,7 @@ start_daemon() {
         echo "AllowedIPs = 0.0.0.0/0, ::/0"
         echo "PersistentKeepalive = 25"
     } > "$tmp_wg"
+    chmod 0600 "$tmp_wg" 2>/dev/null
 
     "$wg_bin" setconf "$IFACE" "$tmp_wg" >> "$LOG_FILE" 2>&1
     wg_rc=$?
@@ -567,22 +577,23 @@ start_daemon() {
 }
 
 down_interface() {
-    log_msg "Stopping WireGuard interface $IFACE..."
     cleanup_routing
     ip link del dev "$IFACE" 2>/dev/null
     rm -f "$PID_FILE" "$START_TIME_FILE" "$UPLINK_STATE_FILE" "$IP_CACHE_FILE" "$PING_CACHE_FILE"
     update_module_description "0" ""
-    log_msg "Stopped."
 }
 
 stop_daemon() {
     echo "1" > "$MANUAL_STOP_FILE"
+    log_msg "Stopping WireGuard interface $IFACE..."
     down_interface
+    log_msg "Stopped."
     echo "STOPPED"
 }
 
 restart_daemon() {
     rm -f "$MANUAL_STOP_FILE"
+    log_msg "Restarting WireGuard interface $IFACE..."
     down_interface
     sleep 1
     start_daemon
@@ -731,11 +742,14 @@ print_stats() {
         {
             gsub(/\\/,"\\\\");
             gsub(/"/,"\\\"");
-            gsub(/\t/,"\\t");
             gsub(/\r/,"");
-            printf "%s\\n", $0
+            gsub(/\t/,"\\t");
+            if ($0 ~ /^[ \t]*PrivateKey[ \t]*=/) {
+                sub(/=[ \t]*.*/, "= ********");
+            }
+            printf "%s\\n", $0;
         }
-    ' "$CONF_FILE" 2>/dev/null | sed 's/^PrivateKey = .*/PrivateKey = ***/')
+    ' "$CONF_FILE" 2>/dev/null)
 
     printf '{"running":%s,"iface":"%s","endpoint":"%s","ping_ms":"%s","public_ip":"%s","rx_bytes":%s,"tx_bytes":%s,"uptime_sec":%s,"autostart":%s,"netwatch":%s,"config":"%s"}\n' \
         "$running" "$IFACE" "$endpoint" "$ping_ms" "$public_ip" "${rx_bytes:-0}" "${tx_bytes:-0}" "$uptime_sec" "$autostart" "$netwatch" "$conf_escaped"
