@@ -26,6 +26,9 @@
   "autostartOff": "Disabled",
   "netwatchTitle": "Network Watch & Handshake",
   "netwatchLabel": "Auto-refresh routes and handshake on network change",
+  "logCardToggleLabel": "Enable log card display",
+  "logsTitle": "Daemon Logs",
+  "logsEmpty": "Log is empty",
   "genTitle": "Config Generation (wgcf)",
   "licensePlaceholder": "WARP+ license key (optional)",
   "btnGen": "Generate Config",
@@ -68,5 +71,7 @@
   "toastAutostartOff": "Autostart disabled",
   "toastNetwatchOn": "Network watch enabled",
   "toastNetwatchOff": "Network watch disabled",
+  "toastLogCardOn": "Log card enabled",
+  "toastLogCardOff": "Log card disabled",
   "toastGithubOpened": "Opened LegacyFreeman GitHub profile"
 }
