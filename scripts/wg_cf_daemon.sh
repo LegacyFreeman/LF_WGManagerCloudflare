@@ -297,9 +297,15 @@ setup_dns() {
     ip route replace "$dns1/32" dev "$IFACE" table "$RT_TABLE" 2>/dev/null
     ip route replace "$dns2/32" dev "$IFACE" table "$RT_TABLE" 2>/dev/null
 
+    if ip -6 route show table main >/dev/null 2>&1; then
+        ip -6 route replace "2606:4700:4700::1111/128" dev "$IFACE" table "$RT_TABLE" 2>/dev/null
+    fi
+
     if command -v iptables >/dev/null 2>&1; then
         while iptables -t nat -D OUTPUT -p udp --dport 53 -j DNAT --to-destination "$dns1:53" 2>/dev/null; do :; done
         while iptables -t nat -D OUTPUT -p tcp --dport 53 -j DNAT --to-destination "$dns1:53" 2>/dev/null; do :; done
+        while iptables -t nat -D OUTPUT -p udp --dport 53 -j DNAT --to-destination "$dns2:53" 2>/dev/null; do :; done
+        while iptables -t nat -D OUTPUT -p tcp --dport 53 -j DNAT --to-destination "$dns2:53" 2>/dev/null; do :; done
 
         iptables -t nat -I OUTPUT 1 -p udp --dport 53 -j DNAT --to-destination "$dns1:53" 2>/dev/null
         iptables -t nat -I OUTPUT 1 -p tcp --dport 53 -j DNAT --to-destination "$dns1:53" 2>/dev/null
@@ -319,16 +325,18 @@ setup_dns() {
 cleanup_dns() {
     dns_line=$(awk -F'=' '/^DNS/ {gsub(/^[ \t]+|[ \t]+$/,"",$2); print $2; exit}' "$CONF_FILE" 2>/dev/null)
     dns1=$(echo "$dns_line" | tr ',' '\n' | awk '{gsub(/^[ \t]+|[ \t]+$/,""); if ($0 ~ /^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$/) {print; exit}}')
+    dns2=$(echo "$dns_line" | tr ',' '\n' | awk '{gsub(/^[ \t]+|[ \t]+$/,""); if ($0 ~ /^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$/) print}' | sed -n '2p')
     [ -z "$dns1" ] && dns1="1.1.1.1"
+    [ -z "$dns2" ] && dns2="1.0.0.1"
 
     setprop net.dns1 "" 2>/dev/null
     setprop net.dns2 "" 2>/dev/null
 
     if command -v iptables >/dev/null 2>&1; then
-        while iptables -t nat -D OUTPUT -p udp --dport 53 -j DNAT --to-destination "$dns1:53" 2>/dev/null; do :; done
-        while iptables -t nat -D OUTPUT -p tcp --dport 53 -j DNAT --to-destination "$dns1:53" 2>/dev/null; do :; done
-        while iptables -t nat -D OUTPUT -p udp --dport 53 -j DNAT --to-destination "1.1.1.1:53" 2>/dev/null; do :; done
-        while iptables -t nat -D OUTPUT -p tcp --dport 53 -j DNAT --to-destination "1.1.1.1:53" 2>/dev/null; do :; done
+        for target_dns in "$dns1" "$dns2" "1.1.1.1" "1.0.0.1"; do
+            while iptables -t nat -D OUTPUT -p udp --dport 53 -j DNAT --to-destination "$target_dns:53" 2>/dev/null; do :; done
+            while iptables -t nat -D OUTPUT -p tcp --dport 53 -j DNAT --to-destination "$target_dns:53" 2>/dev/null; do :; done
+        done
     fi
 
     if command -v ip6tables >/dev/null 2>&1; then
@@ -444,7 +452,7 @@ cleanup_routing() {
 
     ip -6 rule del fwmark "$FWMARK" priority 90 2>/dev/null
     ip -6 rule del fwmark "$FWMARK" lookup main priority 100 2>/dev/null
-    ip -6 rule del from all lookup "$RT_TABLE" priority 200 2>/dev/null
+    ip -6 rule del from all lookup "$RT_TABLE" priority 2>/dev/null
     ip -6 route flush table "$RT_TABLE" 2>/dev/null
 
     cleanup_dns
@@ -558,20 +566,24 @@ start_daemon() {
     return 0
 }
 
-stop_daemon() {
-    echo "1" > "$MANUAL_STOP_FILE"
+down_interface() {
     log_msg "Stopping WireGuard interface $IFACE..."
     cleanup_routing
     ip link del dev "$IFACE" 2>/dev/null
     rm -f "$PID_FILE" "$START_TIME_FILE" "$UPLINK_STATE_FILE" "$IP_CACHE_FILE" "$PING_CACHE_FILE"
     update_module_description "0" ""
     log_msg "Stopped."
+}
+
+stop_daemon() {
+    echo "1" > "$MANUAL_STOP_FILE"
+    down_interface
     echo "STOPPED"
 }
 
 restart_daemon() {
-    stop_daemon
     rm -f "$MANUAL_STOP_FILE"
+    down_interface
     sleep 1
     start_daemon
 }
@@ -715,7 +727,15 @@ print_stats() {
 
     autostart=$(get_autostart)
     netwatch=$(get_netwatch)
-    conf_escaped=$(awk '{gsub(/\\/,"\\\\"); gsub(/"/,"\\\""); gsub(/\r/,""); printf "%s\\n", $0}' "$CONF_FILE" 2>/dev/null)
+    conf_escaped=$(awk '
+        {
+            gsub(/\\/,"\\\\");
+            gsub(/"/,"\\\"");
+            gsub(/\t/,"\\t");
+            gsub(/\r/,"");
+            printf "%s\\n", $0
+        }
+    ' "$CONF_FILE" 2>/dev/null | sed 's/^PrivateKey = .*/PrivateKey = ***/')
 
     printf '{"running":%s,"iface":"%s","endpoint":"%s","ping_ms":"%s","public_ip":"%s","rx_bytes":%s,"tx_bytes":%s,"uptime_sec":%s,"autostart":%s,"netwatch":%s,"config":"%s"}\n' \
         "$running" "$IFACE" "$endpoint" "$ping_ms" "$public_ip" "${rx_bytes:-0}" "${tx_bytes:-0}" "$uptime_sec" "$autostart" "$netwatch" "$conf_escaped"
