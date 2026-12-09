@@ -1,10 +1,10 @@
-const SCRIPT_PATH = '/data/adb/modules/cf_warp_ksu/scripts/cf_daemon.sh';
-const PROP_PATH = '/data/adb/modules/cf_warp_ksu/module.prop';
-const CONF_PATH = '/data/adb/cf_warp/wgcf.conf';
+const SCRIPT_PATH = '/data/adb/modules/lf_wmc/scripts/cf_daemon.sh';
+const PROP_PATH = '/data/adb/modules/lf_wmc/module.prop';
+const CONF_PATH = '/data/adb/wg_cf/wgcf.conf';
 const GITHUB_URL = 'https://github.com/LegacyFreeman';
 
-const THEME_KEY = 'cf_warp_theme';
-const LANG_KEY = 'cf_warp_lang';
+const THEME_KEY = 'lf_wmc_theme';
+const LANG_KEY = 'lf_wmc_lang';
 const REFRESH_INTERVAL_MS = 15000;
 const TAB_ORDER = ['main', 'config', 'settings'];
 
