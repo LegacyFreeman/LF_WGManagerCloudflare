@@ -1,6 +1,6 @@
 id=lf_wmc
-name=LF WireguardManagerCloudflare
-version=v1.2.3
-versionCode=123
+name=LF WGManagerCloudflare
+version=v1.2.4
+versionCode=124
 author=LegacyFreeman
 description=🛡️Native Kernel WireGuard for Cloudflare WARP (fast IPv4/IPv6 tunnel)
