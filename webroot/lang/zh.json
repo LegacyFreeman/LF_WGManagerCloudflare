@@ -26,6 +26,9 @@
   "autostartOff": "已关闭",
   "netwatchTitle": "网络监控与握手",
   "netwatchLabel": "网络切换时自动刷新路由并触发握手",
+  "logCardToggleLabel": "启用日志卡片显示",
+  "logsTitle": "守护进程日志",
+  "logsEmpty": "日志为空",
   "genTitle": "生成配置 (wgcf)",
   "licensePlaceholder": "WARP+ 密钥（可选）",
   "btnGen": "生成配置",
@@ -68,5 +71,7 @@
   "toastAutostartOff": "已关闭开机自启",
   "toastNetwatchOn": "已开启网络监控",
   "toastNetwatchOff": "已关闭网络监控",
+  "toastLogCardOn": "已显示日志卡片",
+  "toastLogCardOff": "已隐藏日志卡片",
   "toastGithubOpened": "已打开 LegacyFreeman 的 GitHub 主页"
 }
