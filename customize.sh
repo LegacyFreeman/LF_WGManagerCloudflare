@@ -1,7 +1,7 @@
 #!/system/bin/sh
 SKIPUNZIP=1
 
-DATA_BIN_DIR="/data/adb/cf_warp/bin"
+DATA_BIN_DIR="/data/adb/wg_cf/bin"
 
 ui_print "- Extracting module files..."
 unzip -o "$ZIPFILE" -d "$MODPATH" >&2
