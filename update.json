@@ -1,6 +1,6 @@
 {
   "version": "v1.2.4",
   "versionCode": 124,
-  "zipUrl": "https://github.com/LegacyFreeman/LF_WGManagerCloudflare/releases/download/v1.2.4/lf_wmc-v1.2.4.zip",
-  "changelog": "https://raw.githubusercontent.com/LegacyFreeman/LF_WGManagerCloudflare/main/CHANGELOG.md"
+  "zipUrl": "https://github.com/LegacyFreeman/LF_WireguardManagerCloudflare/releases/download/v1.2.4/lf_wmc-v1.2.4.zip",
+  "changelog": "https://raw.githubusercontent.com/LegacyFreeman/LF_WireguardManagerCloudflare/main/CHANGELOG.md"
 }
