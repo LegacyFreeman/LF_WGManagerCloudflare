@@ -29,6 +29,7 @@
   "logCardToggleLabel": "Enable log card display",
   "logsTitle": "Daemon Logs",
   "logsEmpty": "Log is empty",
+  "btnClearLogs": "Clear",
   "genTitle": "Config Generation (wgcf)",
   "licensePlaceholder": "WARP+ license key (optional)",
   "btnGen": "Generate Config",
@@ -73,5 +74,6 @@
   "toastNetwatchOff": "Network watch disabled",
   "toastLogCardOn": "Log card enabled",
   "toastLogCardOff": "Log card disabled",
+  "toastLogsCleared": "Daemon log cleared",
   "toastGithubOpened": "Opened LegacyFreeman GitHub profile"
 }
