@@ -4,3 +4,5 @@ version=v1.2.7
 versionCode=127
 author=LegacyFreeman
 description=🛡️Native Kernel WireGuard for Cloudflare WARP (fast IPv4/IPv6 tunnel)
+updateJson=https://raw.githubusercontent.com/LegacyFreeman/LF_WGManagerCloudflare/refs/heads/main/update.json
+banner=module.banner.jpg
