@@ -88,7 +88,7 @@ function translateDaemonReply(rawOut, fallbackCode) {
   if (typeof fallbackCode === 'number' && fallbackCode !== 0) {
     return `${t('replyErrGeneric')} (${fallbackCode})`;
   }
-  return 'OK';
+  return t('replyOk');
 }
 
 function setTextById(id, value) {
@@ -115,6 +115,11 @@ function applyTranslations() {
   document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
     const key = el.getAttribute('data-i18n-placeholder');
     if (key) el.placeholder = t(key);
+  });
+
+  document.querySelectorAll('[data-i18n-aria-label]').forEach((el) => {
+    const key = el.getAttribute('data-i18n-aria-label');
+    if (key) el.setAttribute('aria-label', t(key));
   });
 
   setTextById('statusText', lastActiveState ? t('connected') : t('disconnected'));
@@ -272,7 +277,7 @@ async function loadModuleVersion() {
       return;
     }
   }
-  el.textContent = 'N/A';
+  el.textContent = t('notAvailable');
 }
 
 function openGithubProfile() {
@@ -514,8 +519,11 @@ async function loadStats(forceConfig) {
     setTextById('statusText', active ? t('connected') : t('disconnected'));
     setTextById('endpointSub', `${t('endpointPrefix')}: ${lastEndpoint}`);
     setTextById('statState', active ? t('stateActive') : t('stateStopped'));
-    setTextById('statPing', data.ping_ms && data.ping_ms !== 'N/A' ? `${data.ping_ms} ms` : 'N/A');
-    setTextById('statIp', data.public_ip || 'N/A');
+    setTextById(
+      'statPing',
+      data.ping_ms && data.ping_ms !== 'N/A' ? `${data.ping_ms} ${t('pingUnitMs')}` : t('notAvailable')
+    );
+    setTextById('statIp', data.public_ip && data.public_ip !== 'N/A' ? data.public_ip : t('notAvailable'));
     setTextById('statRx', formatBytes(data.rx_bytes));
     setTextById('statTx', formatBytes(data.tx_bytes));
     setTextById('statUptime', formatUptime(data.uptime_sec));
