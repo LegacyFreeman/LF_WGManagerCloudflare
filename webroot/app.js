@@ -1,19 +1,23 @@
 const SCRIPT_PATH = '/data/adb/modules/lf_wmc/scripts/wg_cf_daemon.sh';
 const PROP_PATH = '/data/adb/modules/lf_wmc/module.prop';
 const CONF_PATH = '/data/adb/wg_cf/wgcf.conf';
+const LOG_PATH = '/data/adb/wg_cf/daemon.log';
 const GITHUB_URL = 'https://github.com/LegacyFreeman';
 
 const THEME_KEY = 'lf_wmc_theme';
 const LANG_KEY = 'lf_wmc_lang';
+const LOGCARD_KEY = 'lf_wmc_logcard';
 const REFRESH_INTERVAL_MS = 15000;
 const TAB_ORDER = ['main', 'config', 'settings'];
 
 let currentAutostart = 1;
 let currentNetwatch = 1;
+let currentLogCard = localStorage.getItem(LOGCARD_KEY) === '1' ? 1 : 0;
 let isEditingConfig = false;
 let lastLoadedConfig = '';
 let lastActiveState = false;
 let lastEndpoint = '—';
+let lastLogText = '';
 let activeTabName = 'main';
 let themeMode = localStorage.getItem(THEME_KEY) || 'system';
 let langMode = localStorage.getItem(LANG_KEY) || 'system';
@@ -91,6 +95,12 @@ function setTextById(id, value) {
   if (el) el.textContent = value;
 }
 
+function renderLogOutput() {
+  const logEl = document.getElementById('logOutput');
+  if (!logEl) return;
+  logEl.textContent = lastLogText && lastLogText.trim() ? lastLogText : t('logsEmpty');
+}
+
 function applyTranslations() {
   const activeLang = resolveEffectiveLang(langMode);
   document.documentElement.lang = activeLang;
@@ -109,8 +119,10 @@ function applyTranslations() {
   setTextById('statusText', lastActiveState ? t('connected') : t('disconnected'));
   setTextById('endpointSub', `${t('endpointPrefix')}: ${lastEndpoint}`);
   setTextById('statState', lastActiveState ? t('stateActive') : t('stateStopped'));
+  renderLogOutput();
   updateAutostartUi();
   updateNetwatchUi();
+  updateLogCardUi();
 }
 
 function setThemeMode(mode) {
@@ -162,6 +174,9 @@ function switchTab(tab) {
 
   if (tab === 'main' && !document.hidden) {
     loadStats(false);
+    if (currentLogCard === 1) {
+      loadLogs();
+    }
   }
 }
 
@@ -192,6 +207,13 @@ function runShell(cmd) {
     } else {
       if (cmd.includes('module.prop')) {
         resolve({ errno: 0, stdout: 'version=v1.2.4\nversionCode=124\n' });
+        return;
+      }
+      if (cmd.includes(LOG_PATH)) {
+        resolve({
+          errno: 0,
+          stdout: '[2026-12-09 14:25:01] Starting native kernel WireGuard interface cfwarp0...\n[2026-12-09 14:25:03] Native WireGuard interface cfwarp0 is UP (Endpoint: 162.159.192.1:2408, IP: 172.68.xxx.xxx).\n'
+        });
         return;
       }
       resolve({
@@ -296,6 +318,9 @@ async function daemonAction(action) {
   const replyLabel = translateDaemonReply(res.stdout, res.errno);
   showToast(`${actionLabel}: ${replyLabel}`);
   await loadStats(false);
+  if (currentLogCard === 1) {
+    await loadLogs();
+  }
 }
 
 async function generateConfig(andRestart) {
@@ -321,6 +346,9 @@ async function generateConfig(andRestart) {
     isEditingConfig = false;
     showToast(t('toastGenOk'));
     await loadStats(true);
+    if (currentLogCard === 1) {
+      await loadLogs();
+    }
     if (andRestart) {
       await daemonAction('restart');
     }
@@ -414,6 +442,39 @@ function updateNetwatchUi() {
   setSwitchState('netwatchBtn', currentNetwatch === 1);
 }
 
+function updateLogCardUi() {
+  const enabled = currentLogCard === 1;
+  setSwitchState('logcardBtn', enabled);
+  const logCard = document.getElementById('logCard');
+  if (logCard) {
+    logCard.style.display = enabled ? '' : 'none';
+  }
+}
+
+async function toggleLogCard() {
+  const next = currentLogCard === 1 ? 0 : 1;
+  currentLogCard = next;
+  localStorage.setItem(LOGCARD_KEY, String(next));
+  updateLogCardUi();
+  showToast(next === 1 ? t('toastLogCardOn') : t('toastLogCardOff'));
+  if (next === 1) {
+    await loadLogs();
+  }
+}
+
+async function loadLogs() {
+  if (currentLogCard !== 1) return;
+  try {
+    const res = await runShell(`tail -n 60 "${LOG_PATH}" 2>/dev/null`);
+    if (res.errno === 0) {
+      lastLogText = res.stdout || '';
+      renderLogOutput();
+    }
+  } catch (err) {
+    console.warn('Failed to load daemon log:', err);
+  }
+}
+
 async function loadStats(forceConfig) {
   if (statsInFlight) return;
   statsInFlight = true;
@@ -456,6 +517,10 @@ async function loadStats(forceConfig) {
       if (forceConfig || !isEditingConfig) {
         area.value = parsedConf;
       }
+    }
+
+    if (currentLogCard === 1 && activeTabName === 'main') {
+      await loadLogs();
     }
   } catch (err) {
     console.warn('Failed to parse stats JSON:', err);
@@ -553,7 +618,7 @@ function bindSwipeTabs() {
     const target = e.target;
     if (
       target &&
-      target.closest('textarea, input, .segmented-row, .lang-grid, .controls, .editor-actions')
+      target.closest('textarea, input, .segmented-row, .lang-grid, .controls, .editor-actions, .log-box')
     ) {
       tracking = false;
       return;
@@ -597,9 +662,13 @@ function bindSwipeTabs() {
 (async function init() {
   bindEditorListeners();
   bindSwipeTabs();
+  updateLogCardUi();
   setThemeMode(themeMode);
   await setLangMode(langMode);
   loadModuleVersion();
   await loadStats(true);
+  if (currentLogCard === 1) {
+    await loadLogs();
+  }
   startStatsPolling();
 })();
