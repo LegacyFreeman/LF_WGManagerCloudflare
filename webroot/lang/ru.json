@@ -1,5 +1,6 @@
 {
   "appTitle": "CF WARP",
+  "navTabsLabel": "Навигация по разделам",
   "tabMain": "Статус и демон",
   "tabConfig": "Конфиг",
   "tabSettings": "Настройки",
@@ -20,6 +21,8 @@
   "statState": "Состояние демона",
   "stateActive": "Активен",
   "stateStopped": "Остановлен",
+  "notAvailable": "Н/Д",
+  "pingUnitMs": "мс",
   "autostartLabel": "Автозапуск при загрузке системы",
   "autostartLoading": "Загрузка...",
   "autostartOn": "Включён",
@@ -52,6 +55,7 @@
   "actionStart": "Старт",
   "actionStop": "Стоп",
   "actionRestart": "Рестарт",
+  "replyOk": "OK",
   "replyStarted": "Запущено",
   "replyStopped": "Остановлено",
   "replyAlreadyRunning": "Уже запущено",
