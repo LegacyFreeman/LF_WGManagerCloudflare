@@ -5,9 +5,32 @@ DAEMON_SH="$MODDIR/scripts/wg_cf_daemon.sh"
 DATA_DIR="/data/adb/wg_cf"
 WATCH_PID_FILE="$DATA_DIR/watch.pid"
 LOG_FILE="$DATA_DIR/daemon.log"
+LANG_DIR="$MODDIR/webroot/lang"
+
+loc=$(settings get system system_locales 2>/dev/null)
+[ -n "$loc" ] && [ "$loc" != "null" ] || loc=$(getprop persist.sys.locale)
+[ -n "$loc" ] || loc=$(getprop ro.product.locale)
+
+case "$loc" in
+    ru*) LANG_UI=ru ;;
+    zh*) LANG_UI=zh ;;
+    *) LANG_UI=en ;;
+esac
+
+# Fallback на en, если для языка нет файла локализации
+[ -f "$LANG_DIR/$LANG_UI.json" ] || LANG_UI=en
+
+# m "English" "Russian" "Chinese (optional)"
+m() {
+    case "$LANG_UI" in
+        ru) echo "$2" ;;
+        zh) [ -n "$3" ] && echo "$3" || echo "$1" ;;
+        *) echo "$1" ;;
+    esac
+}
 
 [ -f "$DAEMON_SH" ] || {
-    echo "Error: wg_cf_daemon.sh not found"
+    echo "$(m "Error: wg_cf_daemon.sh not found" "Ошибка: wg_cf_daemon.sh не найден" "错误：未找到 wg_cf_daemon.sh")"
     exit 1
 }
 
@@ -27,7 +50,7 @@ is_watch_alive() {
     return 0
 }
 
-echo "Restarting WGManagerCloudflare daemon..."
+echo "$(m "Restarting WGManagerCloudflare daemon..." "Перезапуск демона WGManagerCloudflare..." "正在重启 WGManagerCloudflare 守护进程...")"
 out=$(sh "$DAEMON_SH" restart 2>&1)
 rc=$?
 echo "$out"
