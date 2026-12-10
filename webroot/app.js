@@ -132,6 +132,7 @@ function applyTranslations() {
   updateAutostartUi();
   updateNetwatchUi();
   updateLogCardUi();
+  loadGithubBio();
 }
 
 function setThemeMode(mode) {
