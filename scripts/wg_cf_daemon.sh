@@ -20,7 +20,6 @@ UPLINK_STATE_FILE="$DATA_DIR/uplink.state"
 IP_CACHE_FILE="$DATA_DIR/public_ip.cache"
 PING_CACHE_FILE="$DATA_DIR/ping.cache"
 LOG_FILE="$DATA_DIR/daemon.log"
-LANG_DIR="$MODDIR/webroot/lang"
 IFACE="cfwarp0"
 RT_TABLE="51820"
 FWMARK="51820"
@@ -39,9 +38,6 @@ case "$loc" in
     zh*) LANG_UI=zh ;;
     *) LANG_UI=en ;;
 esac
-
-# Fallback на en, если для языка нет файла локализации
-[ -f "$LANG_DIR/$LANG_UI.json" ] || LANG_UI=en
 
 # m "English" "Russian" "Chinese (optional)"
 m() {
