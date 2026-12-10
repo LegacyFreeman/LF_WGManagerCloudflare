@@ -53,12 +53,12 @@ When started, it creates the `cfwarp0` network interface, configures routing tab
 
 ## Screenshots
 
-> Section prepared for adding UI and CLI screenshots later.
+> Section UI and CLI screenshots later.
 
-- *Main Screen / Status & Stats* — `[add screenshot later]`
-- *Config Generation & Editor (`wgcf.conf`)* — `[add screenshot later]`
-- *Settings (Theme, Language, Netwatch, Logs)* — `[add screenshot later]`
 
+| Main Screen / Status & Stats | Config Generation & Editor (`wgcf.conf`) | Settings (Theme, Language, Netwatch, Logs) |
+|:---:|:---:|:---:|
+| ![Home](docs/screenshots/photo_2026-12-10_08-01-39.jpg) | ![Config](docs/screenshots/photo_2026-12-10_08-01-44.jpg) | ![Settings](docs/screenshots/photo_2026-12-10_08-01-47.jpg)
 ---
 
 ## Requirements and Installation
