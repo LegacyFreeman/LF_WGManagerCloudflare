@@ -125,7 +125,7 @@ jobs:
             fi
 
             zip -r9 "$ZIP_PATH" "${TARGETS[@]}" \
-              -x "*.DS_Store" "__MACOSX/*" "*.git/*" ".git/*" "*.github/*" ".github/*" "screenshots/*"
+              -x "*.DS_Store" "__MACOSX/*" "*.git/*" ".git/*" "*.github/*" ".github/*" "docs/*"
           )
 
           (
