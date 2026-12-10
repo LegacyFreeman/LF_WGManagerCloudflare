@@ -1,4 +1,4 @@
-[Русский](#wgmanagercloudflare-lf_wmc) | [English](./EN.md) | [中文](./ZH.md)
+**Русский** | [English](./EN.md) | [中文](./ZH.md)
 
 # WGManagerCloudflare (`lf_wmc`)
 
