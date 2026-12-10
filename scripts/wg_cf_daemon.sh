@@ -145,6 +145,60 @@ normalize_b64_key() {
     printf "%s" "$k"
 }
 
+extract_account_privkey() {
+    [ -f "$WGCF_ACCOUNT" ] || return 1
+    awk -F"'" '/^private_key[ \t]*=/ {print $2; exit}' "$WGCF_ACCOUNT" 2>/dev/null
+}
+
+extract_profile_privkey() {
+    [ -f "$WGCF_PROFILE" ] || return 1
+    awk -F'=' '/^PrivateKey[ \t]*=/ {gsub(/^[ \t]+|[ \t]+$/,"",$2); print $2; exit}' "$WGCF_PROFILE" 2>/dev/null
+}
+
+is_valid_wg_key() {
+    k=$(normalize_b64_key "$1")
+    [ -n "$k" ] || return 1
+    case "$k" in
+        *\**) return 1 ;;
+    esac
+    printf "%s" "$k" | grep -Eq '^[A-Za-z0-9+/]{42,43}=$|^[A-Za-z0-9+/]{44}$'
+}
+
+sanitize_conf_private_key() {
+    [ -f "$CONF_FILE" ] || return 0
+    cur_key=$(awk -F'=' '/^PrivateKey[ \t]*=/ {gsub(/^[ \t]+|[ \t]+$/,"",$2); print $2; exit}' "$CONF_FILE" 2>/dev/null)
+    if is_valid_wg_key "$cur_key"; then
+        return 0
+    fi
+
+    fallback_key=""
+    cand=$(extract_profile_privkey)
+    is_valid_wg_key "$cand" && fallback_key="$cand"
+
+    if [ -z "$fallback_key" ]; then
+        cand=$(extract_account_privkey)
+        is_valid_wg_key "$cand" && fallback_key="$cand"
+    fi
+
+    [ -n "$fallback_key" ] || return 1
+
+    tmp_conf="$CONF_FILE.tmp"
+    awk -v pk="$fallback_key" '
+        BEGIN { replaced = 0 }
+        /^[ \t]*PrivateKey[ \t]*=/ {
+            if (!replaced) {
+                printf "PrivateKey = %s\n", pk
+                replaced = 1
+            }
+            next
+        }
+        { print }
+    ' "$CONF_FILE" > "$tmp_conf" 2>/dev/null && [ -s "$tmp_conf" ] && mv "$tmp_conf" "$CONF_FILE"
+    rm -f "$tmp_conf" 2>/dev/null
+    chmod 0600 "$CONF_FILE" 2>/dev/null
+    log_msg "Restored masked/invalid PrivateKey in $CONF_FILE from saved WARP profile/account."
+}
+
 resolve_endpoint() {
     raw_ep="$1"
     [ -z "$raw_ep" ] && raw_ep="engage.cloudflareclient.com:2408"
@@ -439,6 +493,7 @@ generate_cf_config() {
 
     cp "$WGCF_PROFILE" "$CONF_FILE"
     chmod 0600 "$CONF_FILE"
+    sanitize_conf_private_key
     log_msg "Config generated and saved to $CONF_FILE."
     echo "$(m "GENERATED_OK" "СГЕНЕРИРОВАНО" "已生成")"
 }
@@ -505,6 +560,13 @@ post_boot_self_heal() {
     fi
 }
 
+fail_start() {
+    cleanup_routing
+    ip link del dev "$IFACE" 2>/dev/null
+    rm -f "$PID_FILE" "$START_TIME_FILE" "$UPLINK_STATE_FILE" "$IP_CACHE_FILE" "$PING_CACHE_FILE"
+    update_module_description "0" ""
+}
+
 start_daemon() {
     rm -f "$MANUAL_STOP_FILE"
 
@@ -519,6 +581,8 @@ start_daemon() {
         echo "$(m "ALREADY_RUNNING" "УЖЕ ЗАПУЩЕНО" "已在运行")"
         return 0
     fi
+
+    sanitize_conf_private_key
 
     wg_bin=$(get_wg_bin) || {
         log_msg "ERROR: wg binary not found in $BIN_DIR."
@@ -545,6 +609,7 @@ start_daemon() {
 
     if ! ip link add dev "$IFACE" type wireguard >> "$LOG_FILE" 2>&1; then
         log_msg "ERROR: ip link add dev $IFACE type wireguard failed."
+        fail_start
         echo "$(m "ERR_LINK_ADD" "ОШИБКА: не удалось создать интерфейс" "错误：无法创建接口")"
         return 1
     fi
@@ -568,8 +633,7 @@ start_daemon() {
 
     if [ "$wg_rc" -ne 0 ]; then
         log_msg "ERROR: wg setconf failed (rc=$wg_rc)."
-        cleanup_routing
-        ip link del dev "$IFACE" 2>/dev/null
+        fail_start
         echo "$(m "ERR_WG_SETCONF" "ОШИБКА: сбой wg setconf" "错误：wg setconf 失败")"
         return 1
     fi
@@ -580,8 +644,7 @@ start_daemon() {
 
     if ! ip link show "$IFACE" | grep -q "UP"; then
         log_msg "ERROR: interface $IFACE did not come UP."
-        cleanup_routing
-        ip link del dev "$IFACE" 2>/dev/null
+        fail_start
         echo "$(m "ERR_LINK_UP" "ОШИБКА: интерфейс не поднялся" "错误：接口未能启动")"
         return 1
     fi
