@@ -2,9 +2,9 @@
 
 [Русский](./README.md) | [English](./EN.md) | **简体中文**
 
-# WGManagerCloudflare (`lf_wmc`) — 中文
+# LF WireGuard ManagerCloudflare (`lf_wmc`) — 中文
 
-**WGManagerCloudflare** 是一个面向 KernelSU / Root 环境的模块，用于在内核中创建并维护原生 WireGuard 接口（`cfwarp0`），通过 Cloudflare WARP 转发 IPv4/IPv6 流量，管理路由与 DNS，并监控网络状态变化。
+**LF WireGuard ManagerCloudflare** 是一个面向 KernelSU / Root 环境的模块，用于在内核中创建并维护原生 WireGuard 接口（`cfwarp0`），通过 Cloudflare WARP 转发 IPv4/IPv6 流量，管理路由与 DNS，并监控网络状态变化。
 
 ---
 
