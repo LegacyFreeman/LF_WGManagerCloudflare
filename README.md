@@ -53,7 +53,7 @@
 
 > Раздел подготовлен для добавления скриншотов интерфейса и вывода команд.
 
-- *Главный экран / Статус и статистика* — `[screenshots/photo_2026-12-10_07-35-14.jpg](https://github.com/LegacyFreeman/LF_WGManagerCloudflare/blob/main/screenshots/photo_2026-12-10_07-35-14.jpg?raw=true)`
+- *Главный экран / Статус и статистика* — [screenshots/photo_2026-12-10_07-35-14.jpg](https://github.com/LegacyFreeman/LF_WGManagerCloudflare/blob/main/screenshots/photo_2026-12-10_07-35-14.jpg?raw=true)
 - *Генерация и редактор конфигурации (`wgcf.conf`)* — `[добавить скриншот позже]`
 - *Настройки (тема, язык, Netwatch, логи)* — `[добавить скриншот позже]`
 
