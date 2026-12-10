@@ -2,9 +2,9 @@
 
 [Русский](./README.md) | **English** | [简体中文](./ZH.md)
 
-# WGManagerCloudflare (`lf_wmc`) — English
+# LF WireGuard ManagerCloudflare (`lf_wmc`) — English
 
-**WGManagerCloudflare** is a module for KernelSU / root environments that brings up and maintains a native kernel WireGuard interface (`cfwarp0`) for IPv4/IPv6 traffic through Cloudflare WARP, manages routing and DNS, and monitors network state changes.
+**LF WireGuard ManagerCloudflare** is a module for KernelSU / root environments that brings up and maintains a native kernel WireGuard interface (`cfwarp0`) for IPv4/IPv6 traffic through Cloudflare WARP, manages routing and DNS, and monitors network state changes.
 
 ---
 
