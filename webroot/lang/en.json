@@ -29,7 +29,7 @@
   "autostartOff": "Disabled",
   "netwatchTitle": "Network Watch & Handshake",
   "netwatchLabel": "Auto-refresh routes and handshake on network change",
-  "logCardToggleLabel": "Enable log card display",
+  "logCardToggleLabel": "Display a card with logs",
   "logsTitle": "Daemon Logs",
   "logsEmpty": "Log is empty",
   "btnClearLogs": "Clear",
