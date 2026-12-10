@@ -2,7 +2,6 @@
 SKIPUNZIP=1
 
 DATA_BIN_DIR="/data/adb/wg_cf/bin"
-LANG_DIR="$MODPATH/webroot/lang"
 PROP_FILE="$MODPATH/module.prop"
 
 loc=$(settings get system system_locales 2>/dev/null)
@@ -14,9 +13,6 @@ case "$loc" in
     zh*) LANG_UI=zh ;;
     *) LANG_UI=en ;;
 esac
-
-# Fallback на en, если для языка нет файла локализации
-[ -f "$LANG_DIR/$LANG_UI.json" ] || LANG_UI=en
 
 # m "English" "Russian" "Chinese (optional)"
 m() {
