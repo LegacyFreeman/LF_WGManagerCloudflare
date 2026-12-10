@@ -806,6 +806,3 @@ case "$1" in
     set-netwatch) set_flag_value "$NETWATCH_FILE" "NETWATCH" "$2" ;;
     *) echo "Usage: $0 {start|stop|restart|ensure|watch|post-boot-heal|generate [license]|stats|set-autostart 0|1|set-netwatch 0|1}" ;;
 esac
-```[cite: 6]
-
-Если WebUI или какой-то другой скрипт сверяется именно с ключами вроде `STOPPED` или `STARTED`, скажи — вернём для них строгие коды или оставим как есть.
