@@ -55,7 +55,7 @@
 
 | Главный экран / Статус и статистика | Генерация и редактор конфигурации (`wgcf.conf`) | Настройки (тема, язык, Netwatch, логи) |
 |:---:|:---:|:---:|
-| ![Home](docs/screenshots/photo_2026-12-10_07-35-14.jpg) | ![Config](docs/screenshots/photo_2026-12-10_07-35-21.jpg) | ![Settings](docs/screenshots/photo_2026-12-10_07-35-26.jpg)
+| ![Home](docs/screenshots/photo_1_2026-12-10_07-35-14.jpg) | ![Config](docs/screenshots/photo_2_2026-12-10_07-35-21.jpg) | ![Settings](docs/screenshots/photo_3_2026-12-10_07-35-26.jpg)
 ---
 
 ## Требования и установка
