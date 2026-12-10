@@ -5,7 +5,7 @@
 **Что нового / What's New:**
 - **Большое количество правок интерфейса WebUI и переводов.**
 
-### LF AppStateManager v1.3.1
+### LF AppStateManager v1.3.3
 
 **Что нового / What's New:**
 - **Поддержка мультиязычности (`EN` / `RU` / `ZH`):** в shell-скриптах (`customize.sh`, `action.sh`, `wg_cf_daemon.sh`) через определение системной локали (`settings get system system_locales`, `persist.sys.locale`, `ro.product.locale`), откат на `en` и вспомогательную функцию `m()`.
