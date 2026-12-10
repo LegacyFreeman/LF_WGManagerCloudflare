@@ -3,6 +3,9 @@ const PROP_PATH = '/data/adb/modules/lf_wmc/module.prop';
 const CONF_PATH = '/data/adb/wg_cf/wgcf.conf';
 const LOG_PATH = '/data/adb/wg_cf/daemon.log';
 const GITHUB_URL = 'https://github.com/LegacyFreeman';
+const GH_USERNAME = 'LegacyFreeman';
+const GH_BIO_CACHE_KEY = `lf_wmc_gh_bio_${GH_USERNAME}`;
+const GH_BIO_TTL_MS = 6 * 60 * 60 * 1000; // 6 часов
 
 const THEME_KEY = 'lf_wmc_theme';
 const LANG_KEY = 'lf_wmc_lang';
@@ -287,6 +290,46 @@ function openGithubProfile() {
     window.open(GITHUB_URL, '_blank', 'noopener,noreferrer');
   }
   showToast(t('toastGithubOpened'));
+}
+
+async function loadGithubBio(forceRefresh = false) {
+  const bioEl = document.getElementById('authorBio');
+  if (!bioEl || !GH_USERNAME) return;
+
+  const now = Date.now();
+
+  if (!forceRefresh) {
+    try {
+      const raw = localStorage.getItem(GH_BIO_CACHE_KEY);
+      if (raw) {
+        const cached = JSON.parse(raw);
+        if (cached && typeof cached.bio === 'string' && cached.bio.trim() && now - cached.ts < GH_BIO_TTL_MS) {
+          bioEl.textContent = cached.bio.trim();
+          return;
+        }
+      }
+    } catch (_) {}
+  }
+
+  try {
+    const resp = await fetch(`https://api.github.com/users/${encodeURIComponent(GH_USERNAME)}`, {
+      headers: {
+        'Accept': 'application/vnd.github+json'
+      }
+    });
+    if (!resp.ok) return;
+
+    const data = await resp.json();
+    const ghBio = data && typeof data.bio === 'string' ? data.bio.trim() : '';
+    if (!ghBio) return;
+
+    bioEl.textContent = ghBio;
+    try {
+      localStorage.setItem(GH_BIO_CACHE_KEY, JSON.stringify({ bio: ghBio, ts: now }));
+    } catch (_) {}
+  } catch (_) {
+    // При отсутствии сети остаётся перевод из data-i18n или закэшированный текст
+  }
 }
 
 function formatBytes(bytes) {
@@ -687,6 +730,7 @@ function bindSwipeTabs() {
   bindEditorListeners();
   bindSwipeTabs();
   updateLogCardUi();
+  loadGithubBio();
   setThemeMode(themeMode);
   await setLangMode(langMode);
   loadModuleVersion();
