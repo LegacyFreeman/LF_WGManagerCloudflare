@@ -1,7 +1,7 @@
 id=lf_wmc
 name=LF WGManagerCloudflare
-version=v1.3.2
-versionCode=132
+version=v1.3.3
+versionCode=133
 author=LegacyFreeman
 description=🛡️Manager of native Wireguard with Cloudflare WARP/WARP+ support (IPv4/IPv6)
 updateJson=https://raw.githubusercontent.com/LegacyFreeman/LF_WGManagerCloudflare/refs/heads/main/update.json
