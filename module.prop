@@ -3,6 +3,6 @@ name=LF WGManagerCloudflare
 version=v1.2.9
 versionCode=129
 author=LegacyFreeman
-description=🛡️Native Kernel WireGuard for Cloudflare WARP (fast IPv4/IPv6 tunnel)
+description=Native Kernel WireGuard for Cloudflare WARP (fast IPv4/IPv6 tunnel)
 updateJson=https://raw.githubusercontent.com/LegacyFreeman/LF_WGManagerCloudflare/refs/heads/main/update.json
 banner=module.banner.jpg
