@@ -1,6 +1,6 @@
 <a id="english"></a>
 
-[Русский](#wgmanagercloudflare-lf_wmc) | [English](#english) | [中文](#中文)
+[Русский](./README.md) | **English** | [简体中文](./ZH.md)
 
 # WGManagerCloudflare (`lf_wmc`) — English
 
