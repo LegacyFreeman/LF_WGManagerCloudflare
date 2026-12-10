@@ -29,7 +29,7 @@
   "autostartOff": "Выключён",
   "netwatchTitle": "Мониторинг сети и рукопожатие",
   "netwatchLabel": "Автообновление маршрутов и handshake при смене сети",
-  "logCardToggleLabel": "Вкл. отображение карточки с логами",
+  "logCardToggleLabel": "Отображение карточки с логами",
   "logsTitle": "Логи демона",
   "logsEmpty": "Лог пока пуст",
   "btnClearLogs": "Очистить",
