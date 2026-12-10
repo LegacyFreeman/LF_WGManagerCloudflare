@@ -58,6 +58,7 @@ When started, it creates the `cfwarp0` network interface, configures routing tab
 | Main Screen / Status & Stats | Config Generation & Editor (`wgcf.conf`) | Settings (Theme, Language, Netwatch, Logs) |
 |:---:|:---:|:---:|
 | ![Home](docs/screenshots/photo_4_2026-12-10_08-15-59.jpg) | ![Config](docs/screenshots/photo_5_2026-12-10_08-15-59.jpg) | ![Settings](docs/screenshots/photo_6_2026-12-10_08-15-59.jpg)
+
 ---
 
 ## Requirements and Installation
@@ -74,6 +75,10 @@ When started, it creates the `cfwarp0` network interface, configures routing tab
 2. Flash/install it via your module manager and wait for `customize.sh` checks to finish.
 3. Reboot the device if required.
 4. Open the WebUI or trigger the module action to start `wg_cf_daemon.sh`.
+
+---
+
+- Inspired by the [WireGuard-KSU] module(https://github.com/PengDingkang/WireGuard-KSU) from the respected [PengDingkang](https://github.com/PengDingkang)
 
 ---
 
