@@ -324,7 +324,7 @@ async function daemonAction(action) {
   const res = await runShell(`sh "${SCRIPT_PATH}" ${action}`);
   const actionLabel = translateActionName(action);
   const replyLabel = translateDaemonReply(res.stdout, res.errno);
-  showToast(`${actionLabel}: ${replyLabel}`);
+  showToast(replyLabel || actionLabel);
   await loadStats(false);
   if (currentLogCard === 1) {
     await loadLogs();
