@@ -78,6 +78,8 @@
 
 - Вдохновлен модулем [WireGuard-KSU](https://github.com/PengDingkang/WireGuard-KSU) от уважаемого [PengDingkang](https://github.com/PengDingkang)
 
+---
+
 ## Лицензия
 
 Этот проект распространяется на условиях лицензии **MIT**. Подробный текст лицензии находится в файле [LICENSE](LICENSE).
