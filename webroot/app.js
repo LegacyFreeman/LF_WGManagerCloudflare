@@ -731,7 +731,6 @@ function bindSwipeTabs() {
   bindEditorListeners();
   bindSwipeTabs();
   updateLogCardUi();
-  loadGithubBio();
   setThemeMode(themeMode);
   await setLangMode(langMode);
   loadModuleVersion();
