@@ -110,4 +110,8 @@ if [ ! -x "$DATA_BIN_DIR/wgcf" ]; then
     ui_print "$(m "! Warning: 'wgcf' not found in $DATA_BIN_DIR" "! Внимание: 'wgcf' не найден в $DATA_BIN_DIR" "! 警告：在 $DATA_BIN_DIR 中未找到 'wgcf'")"
 fi
 
+ui_print "$(m "- Installation complete!" "- Установка завершена!" "- 安装完成！")"
+ui_print "$(m "- Management will be available on WebUI." "- Управление будет доступно в WebUI." "- 管理将在 WebUI 上提供。")"
+ui_print "$(m "- A reboot is required." "- Требуется перезагрузка." "- 需要重启设备。")"
+
 exit 0
