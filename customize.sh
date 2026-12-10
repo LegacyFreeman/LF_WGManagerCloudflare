@@ -23,9 +23,9 @@ m() {
     esac
 }
 
-DESC_EN="Native Kernel WireGuard for Cloudflare WARP (fast IPv4/IPv6 tunnel)"
-DESC_RU="Нативный WireGuard в ядре для Cloudflare WARP (быстрый туннель IPv4/IPv6)"
-DESC_ZH="面向 Cloudflare WARP 的原生内核 WireGuard（高速 IPv4/IPv6 隧道）"
+DESC_EN="🛡️Manager of native Wireguard with Cloudflare WARP/WARP+ support (IPv4/IPv6)"
+DESC_RU="🛡️Менеджер нативного Wireguard с поддержкой Cloudflare WARP/WARP+ (IPv4/IPv6)"
+DESC_ZH="🛡️支持 Cloudflare WARP/WARP+ 的原生 Wireguard 管理器（IPv4/IPv6)"
 
 DESC_VAL="$(m "$DESC_EN" "$DESC_RU" "$DESC_ZH")"
 
