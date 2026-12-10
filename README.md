@@ -1,8 +1,8 @@
 **Русский** | [English](./EN.md) | [中文](./ZH.md)
 
-# WGManagerCloudflare (`lf_wmc`)
+# LF WGManagerCloudflare (`lf_wmc`)
 
-**WGManagerCloudflare** — модуль для KernelSU / root-окружения, который поднимает и поддерживает нативный интерфейс WireGuard в ядре (`cfwarp0`) для туннелирования трафика IPv4/IPv6 через Cloudflare WARP, управляет маршрутизацией, DNS и следит за состоянием сети.
+**LF WGManagerCloudflare** — модуль для KernelSU / root-окружения, который поднимает и поддерживает нативный интерфейс WireGuard в ядре (`cfwarp0`) для туннелирования трафика IPv4/IPv6 через Cloudflare WARP, управляет маршрутизацией, DNS и следит за состоянием сети.
 
 ---
 
