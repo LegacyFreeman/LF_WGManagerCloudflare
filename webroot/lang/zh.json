@@ -29,7 +29,7 @@
   "autostartOff": "已关闭",
   "netwatchTitle": "网络监控与握手",
   "netwatchLabel": "网络切换时自动刷新路由并触发握手",
-  "logCardToggleLabel": "启用日志卡片显示",
+  "logCardToggleLabel": "显示带有日志的卡片",
   "logsTitle": "守护进程日志",
   "logsEmpty": "日志为空",
   "btnClearLogs": "清空",
