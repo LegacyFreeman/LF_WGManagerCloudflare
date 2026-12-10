@@ -1,8 +1,8 @@
 {
-  "appTitle": "CF WARP",
+  "appTitle": "LF WGManagerCloudflare",
   "navTabsLabel": "Section navigation",
   "tabMain": "Status & Daemon",
-  "tabConfig": "Config",
+  "tabConfig": "Configuration",
   "tabSettings": "Settings",
   "checking": "Checking state...",
   "connected": "Connected",
