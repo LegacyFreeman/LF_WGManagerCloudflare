@@ -58,6 +58,7 @@
 | 主界面 / 连接状态与统计 | 配置生成与编辑器（`wgcf.conf`） | 设置页（主题、语言、网络监控、日志） |
 |:---:|:---:|:---:|
 | ![Home](docs/screenshots/photo_9_2026-12-10_08-15-59.jpg) | ![Config](docs/screenshots/photo_8_2026-12-10_08-15-59.jpg) | ![Settings](docs/screenshots/photo_7_2026-12-10_08-15-59.jpg)
+
 ---
 
 ## 环境要求与安装
@@ -74,6 +75,10 @@
 2. 在模块管理器中刷入该模块，等待 `customize.sh` 完成检测与部署。
 3. 如提示需要重启，请重启设备。
 4. 打开 WebUI 或执行模块操作即可启动 `wg_cf_daemon.sh`。
+
+---
+
+- 灵感来自受人尊敬的 [PengDingkang]（https://github。com/PengDingkang/WireGuard-KSU）中的 [WireGuard-KSU] 模块（https://github。com/PengDingkang）
 
 ---
 
