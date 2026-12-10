@@ -2,9 +2,9 @@
 
 MODDIR="/data/adb/modules/lf_wmc"
 PROP_FILE="$MODDIR/module.prop"
-BASE_DESC_EN="🛡️Native Kernel WireGuard for Cloudflare WARP (fast IPv4/IPv6 tunnel)"
-BASE_DESC_RU="🛡️Нативный WireGuard в ядре для Cloudflare WARP (быстрый туннель IPv4/IPv6)"
-BASE_DESC_ZH="🛡️面向 Cloudflare WARP 的原生内核 WireGuard（高速 IPv4/IPv6 隧道）"
+BASE_DESC_EN="🛡️Manager of native Wireguard with Cloudflare WARP/WARP+ support (IPv4/IPv6)"
+BASE_DESC_RU="🛡️Менеджер нативного Wireguard с поддержкой Cloudflare WARP/WARP+ (IPv4/IPv6)"
+BASE_DESC_ZH="🛡️支持 Cloudflare WARP/WARP+ 的原生 Wireguard 管理器（IPv4/IPv6)"
 DATA_DIR="/data/adb/wg_cf"
 BIN_DIR="$DATA_DIR/bin"
 CONF_FILE="$DATA_DIR/wgcf.conf"
@@ -342,7 +342,7 @@ update_module_description() {
 
     if [ "$is_up" = "1" ]; then
         if [ -n "$cur_ip" ] && [ "$cur_ip" != "N/A" ]; then
-            status_prefix=$(m "Connected: ${cur_ip}" "Подключено: ${cur_ip}" "已连接: ${cur_ip}")
+            status_prefix=$(m "✅Connected: ${cur_ip}" "✅Подключено: ${cur_ip}" "✅已连接: ${cur_ip}")
         else
             status_prefix=$(m "Connected" "Подключено" "已连接")
         fi
