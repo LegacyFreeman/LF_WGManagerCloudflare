@@ -578,7 +578,7 @@ start_daemon() {
         cur_ip=$(fetch_public_ip "1")
         update_module_description "1" "$cur_ip"
         get_uplink_fingerprint > "$UPLINK_STATE_FILE"
-        echo "$(m "ALREADY_RUNNING" "УЖЕ ЗАПУЩЕНО" "已在运行")"
+        echo "$(m "Already launched!" "Уже запущено!" "已经推出!")"
         return 0
     fi
 
@@ -657,7 +657,7 @@ start_daemon() {
     cur_ip=$(fetch_public_ip "1")
     update_module_description "1" "$cur_ip"
     log_msg "Native WireGuard interface $IFACE is UP (Endpoint: $ep, IP: $cur_ip)."
-    echo "$(m "STARTED" "ЗАПУЩЕНО" "已启动")"
+    echo "$(m "Started!" "Запущено!" "推出!")"
     return 0
 }
 
@@ -673,7 +673,7 @@ stop_daemon() {
     log_msg "Stopping WireGuard interface $IFACE..."
     down_interface
     log_msg "Stopped."
-    echo "$(m "STOPPED" "ОСТАНОВЛЕНО" "已停止")"
+    echo "$(m "Stopped!" "Остановлено!" "恢复!")"
 }
 
 restart_daemon() {
