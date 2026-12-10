@@ -5,7 +5,6 @@ DAEMON_SH="$MODDIR/scripts/wg_cf_daemon.sh"
 DATA_DIR="/data/adb/wg_cf"
 WATCH_PID_FILE="$DATA_DIR/watch.pid"
 LOG_FILE="$DATA_DIR/daemon.log"
-LANG_DIR="$MODDIR/webroot/lang"
 
 loc=$(settings get system system_locales 2>/dev/null)
 [ -n "$loc" ] && [ "$loc" != "null" ] || loc=$(getprop persist.sys.locale)
@@ -16,9 +15,6 @@ case "$loc" in
     zh*) LANG_UI=zh ;;
     *) LANG_UI=en ;;
 esac
-
-# Fallback на en, если для языка нет файла локализации
-[ -f "$LANG_DIR/$LANG_UI.json" ] || LANG_UI=en
 
 # m "English" "Russian" "Chinese (optional)"
 m() {
