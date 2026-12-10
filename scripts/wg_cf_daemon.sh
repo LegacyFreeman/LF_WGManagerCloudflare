@@ -495,7 +495,7 @@ generate_cf_config() {
     chmod 0600 "$CONF_FILE"
     sanitize_conf_private_key
     log_msg "Config generated and saved to $CONF_FILE."
-    echo "$(m "GENERATED_OK" "СГЕНЕРИРОВАНО" "已生成")"
+    echo "$(m "Generated successfully!" "Сгенерировано успешно!" "成功生成!")"
 }
 
 setup_routing() {
