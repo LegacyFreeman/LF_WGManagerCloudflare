@@ -57,7 +57,7 @@
 
 | 主界面 / 连接状态与统计 | 配置生成与编辑器（`wgcf.conf`） | 设置页（主题、语言、网络监控、日志） |
 |:---:|:---:|:---:|
-| ![Home](docs/screenshots/photo_9_2026-12-10_08-15-59.jpg) | ![Config](docs/screenshots/photo_8_2026-12-10_08-15-59.jpg) | ![Settings](docs/screenshots/photo_7_2026-12-10_08-15-59.jpg)
+| ![Home](docs/screenshots/photo_2026-12-10_19-34-11.jpg) | ![Config](docs/screenshots/photo_2026-12-10_19-34-14.jpg) | ![Settings](docs/screenshots/photo_2026-12-10_19-34-17.jpg)
 
 ---
 
