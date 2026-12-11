@@ -78,7 +78,7 @@
 
 ---
 
-- 灵感来自受人尊敬的 [PengDingkang]（https://github.com/PengDingkang/WireGuard-KSU）中的 [WireGuard-KSU] 模块（https://github.com/PengDingkang）
+- 灵感来自受人尊敬的 [PengDingkang]（https://github.com/PengDingkang）[WireGuard-KSU] 其模块（https://github.com/PengDingkang/WireGuard-KSU)
 
 ---
 
