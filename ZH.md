@@ -55,9 +55,9 @@
 
 > 界面和命令输出的屏幕截图部分。
 
-| 主界面 / 连接状态与统计 | 配置的生成 (wgcf) | 设置页（主题、语言、网络监控、日志） |
+| 主屏幕/状态和统计 | 配置文件生成 | 设置（主题、语言、Netwatch、日志）|
 |:---:|:---:|:---:|
-| ![Home](docs/screenshots/photo_2026-12-10_19-34-11.jpg) | ![Config](docs/screenshots/photo_2026-12-10_19-34-14.jpg) | ![Settings](docs/screenshots/photo_2026-12-10_19-34-17.jpg)
+| <img src="docs/screenshots/photo_2026-12-10_19-34-11.jpg" alt="Home" width="220" /> | <img src="docs/screenshots/photo_2026-12-10_19-34-14.jpg" alt="Export_import" width="220" /> | <img src="docs/screenshots/photo_2026-12-10_19-34-17.jpg" alt="Settings" width="220" /> |
 
 ---
 
