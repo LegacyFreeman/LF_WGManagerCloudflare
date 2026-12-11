@@ -84,4 +84,4 @@
 
 ## 开源协议
 
-本项目基于 **MIT License** 开源。完整协议文本请参见根目录下的 [LICENSE](LICENSE) 文件。
+本项目采用 GNU 通用公共许可证 v3.0（GPL-3.0）发布。完整许可证文本请参阅 [LICENSE](LICENSE) 文件。
