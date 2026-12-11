@@ -55,9 +55,9 @@ When started, it creates the `cfwarp0` network interface, configures routing tab
 
 > Section UI and CLI screenshots later.
 
-| Main Screen / Status & Stats | Config Generation | Settings (Theme, Language, Netwatch, Logs) |
+| Home screen/Status and statistics | Configuration file generation | Settings (topic, language, Netwatch, logs) |
 |:---:|:---:|:---:|
-| ![Home](docs/screenshots/photo_2026-12-10_19-34-01.jpg) | ![Config](docs/screenshots/photo_2026-12-10_19-34-04.jpg) | ![Settings](docs/screenshots/photo_2026-12-10_19-34-08.jpg)
+| <img src="docs/screenshots/photo_2026-12-10_19-34-01.jpg" alt="Home" width="220" /> | <img src="docs/screenshots/photo_2026-12-10_19-34-04.jpg" alt="Export_import" width="220" /> | <img src="docs/screenshots/photo_2026-12-10_19-34-08.jpg" alt="Settings" width="220" /> |
 
 ---
 
