@@ -78,7 +78,7 @@ When started, it creates the `cfwarp0` network interface, configures routing tab
 
 ---
 
-- Inspired by the [WireGuard-KSU] module(https://github.com/PengDingkang/WireGuard-KSU) from the respected [PengDingkang](https://github.com/PengDingkang)
+- Inspired by the [WireGuard-KSU] module (https://github.com/PengDingkang/WireGuard-KSU) from the respected [PengDingkang](https://github.com/PengDingkang)
 
 ---
 
