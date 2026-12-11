@@ -5,4 +5,4 @@ versionCode=135
 author=LegacyFreeman
 description=🛡️Manager of native Wireguard with Cloudflare WARP/WARP+ support (IPv4/IPv6)
 updateJson=https://raw.githubusercontent.com/LegacyFreeman/LF_WGManagerCloudflare/refs/heads/main/update.json
-banner=module.banner.jpg
+banner=banner.png
