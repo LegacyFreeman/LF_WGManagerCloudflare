@@ -55,7 +55,7 @@ When started, it creates the `cfwarp0` network interface, configures routing tab
 
 > Section UI and CLI screenshots later.
 
-| Main Screen / Status & Stats | Config Generation & Editor (`wgcf.conf`) | Settings (Theme, Language, Netwatch, Logs) |
+| Main Screen / Status & Stats | Config Generation | Settings (Theme, Language, Netwatch, Logs) |
 |:---:|:---:|:---:|
 | ![Home](docs/screenshots/photo_2026-12-10_19-34-01.jpg) | ![Config](docs/screenshots/photo_2026-12-10_19-34-04.jpg) | ![Settings](docs/screenshots/photo_2026-12-10_19-34-08.jpg)
 
