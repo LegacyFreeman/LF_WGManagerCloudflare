@@ -55,7 +55,7 @@
 
 | Главный экран / Статус и статистика | Генерация конфигурации | Настройки (тема, язык, Netwatch, логи) |
 |:---:|:---:|:---:|
-| ![Home](docs/screenshots/photo_2026-12-10_19-33-52.jpg) | ![Config](docs/screenshots/photo_2026-12-10_19-33-55.jpg) | ![Settings](docs/screenshots/photo_2026-12-10_19-33-58.jpg)
+| <img src="docs/screenshots/photo_2026-12-10_19-33-52.jpg" alt="Home" width="220" /> | <img src="docs/screenshots/photo_2026-12-10_19-33-55.jpg" alt="Export_import" width="220" /> | <img src="docs/screenshots/photo_2026-12-10_19-33-58.jpg" alt="Settings" width="220" /> |
 
 ---
 
